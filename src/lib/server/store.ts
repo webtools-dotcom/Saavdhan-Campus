@@ -5,6 +5,7 @@
  */
 import { demoState } from "@/lib/campus/sample";
 import type { CampusIncident, CampusState, Inspection } from "@/lib/campus/types";
+import { FirestoreStore, firebaseCredentials } from "./firestore-store";
 
 export interface CampusStore {
   read(): Promise<CampusState>;
@@ -48,7 +49,10 @@ class MemoryStore implements CampusStore {
 let store: CampusStore | null = null;
 
 export function getStore(): CampusStore {
-  store ??= new MemoryStore(demoState(new Date()));
+  if (!store) {
+    const credentials = firebaseCredentials();
+    store = credentials ? new FirestoreStore(credentials) : new MemoryStore(demoState(new Date()));
+  }
   return store;
 }
 
