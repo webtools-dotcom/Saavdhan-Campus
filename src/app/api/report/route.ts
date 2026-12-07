@@ -62,7 +62,7 @@ export async function POST(request: Request): Promise<Response> {
       try {
         result = await reportWithAgent(req.text, {
           day0: today,
-          countSameDog: (dog) => sameDogMatches(state, req.zone, dog, today).length,
+          countSameDog: (dog) => sameDogMatches(state, req.zone, req.dog ?? dog, today).length,
         });
       } catch (err) {
         if (
@@ -74,7 +74,7 @@ export async function POST(request: Request): Promise<Response> {
         }
         throw err;
       }
-      facts = result.facts;
+      facts = { ...result.facts, dog: req.dog ?? result.facts.dog };
       care = result.care;
       const text = [result.explanation.summary, ...result.explanation.nextSteps].join(" ");
       explanation =

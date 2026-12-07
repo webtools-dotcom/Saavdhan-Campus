@@ -39,6 +39,7 @@ export function clientIp(request: Request): string {
 
 export async function readJsonBody(
   request: Request,
+  maxBytes = MAX_BODY_BYTES,
 ): Promise<
   | { ok: true; body: unknown; bytes: number }
   | { ok: false; code: "invalid_request" | "payload_too_large" }
@@ -46,7 +47,7 @@ export async function readJsonBody(
   const contentLength = request.headers.get("content-length");
   if (contentLength) {
     const len = Number.parseInt(contentLength, 10);
-    if (Number.isFinite(len) && len > MAX_BODY_BYTES) {
+    if (Number.isFinite(len) && len > maxBytes) {
       return { ok: false, code: "payload_too_large" };
     }
   }
@@ -59,7 +60,7 @@ export async function readJsonBody(
   }
 
   const bytes = new TextEncoder().encode(text).length;
-  if (bytes > MAX_BODY_BYTES) {
+  if (bytes > maxBytes) {
     return { ok: false, code: "payload_too_large" };
   }
 

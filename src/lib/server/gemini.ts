@@ -84,6 +84,8 @@ export async function withRetry<T>(
 export async function generateJson<T>(opts: {
   system: string;
   prompt: string;
+  /** Optional inline image (base64), sent before the prompt text. */
+  image?: { mimeType: string; data: string };
   schema: z.ZodType<T>;
   timeoutMs?: number;
   maxAttempts?: number;
@@ -96,7 +98,9 @@ export async function generateJson<T>(opts: {
     async (m) => {
       const response = await ai.models.generateContent({
         model: m,
-        contents: opts.prompt,
+        contents: opts.image
+          ? [{ role: "user", parts: [{ inlineData: opts.image }, { text: opts.prompt }] }]
+          : opts.prompt,
         config: {
           systemInstruction: opts.system,
           responseMimeType: "application/json",

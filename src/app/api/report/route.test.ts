@@ -2,7 +2,9 @@ import type * as GenAI from "@google/genai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReportResponse } from "@/lib/campus/contracts";
 import type { CampusDashboard } from "@/lib/campus/dashboard";
+import { sameDogMatches } from "@/lib/campus/incident";
 import { demoState } from "@/lib/campus/sample";
+import type { DogDescriptor } from "@/lib/dogs/descriptor";
 import { backoff } from "@/lib/server/gemini";
 import { resetRateLimits } from "@/lib/server/rate-limit";
 import { resetStore } from "@/lib/server/store";
@@ -109,6 +111,26 @@ describe("POST /api/report", () => {
       zone: "canteen",
       source: "gemini",
     });
+  });
+
+  it("a dog described from a photo overrides the text and decides the repeat-dog link", async () => {
+    generateContent
+      .mockResolvedValueOnce(turn("record_report", biteFacts))
+      .mockResolvedValueOnce(turn("submit_explanation", explanation));
+    const notched = { ...plantedDog, colours: ["white"], earNotch: "notched" };
+
+    const body = (await (await post({ ...textReq, dog: notched })).json()) as ReportResponse;
+
+    // The planted dog has unnotched ears, so a notched white dog links to other reports instead.
+    const today = new Date().toISOString().slice(0, 10);
+    const expected = sameDogMatches(
+      demoState(new Date()),
+      "canteen",
+      notched as DogDescriptor,
+      today,
+    );
+    expect(body.sameDogReports).toBe(expected.length);
+    expect(body.sameDogReports).not.toBe(5);
   });
 
   it("returns invalid facts to the model: a bite without exposure is rejected and corrected", async () => {

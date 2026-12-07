@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ReportRequest, ReportResponse } from "@/lib/campus/contracts";
 import type { Reporter } from "@/lib/campus/types";
+import type { DogDescriptor } from "@/lib/dogs/descriptor";
 import { type ZoneId, ZONES } from "@/lib/campus/zones";
+import { DogPhoto } from "./dog-photo";
 import { type FormReport, ReportForm } from "./report-form";
 
 const EXAMPLES = [
@@ -46,6 +48,7 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
   const [reporter, setReporter] = useState<Reporter>("student");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [offline, setOffline] = useState(false);
+  const [dog, setDog] = useState<DogDescriptor | null>(null);
 
   const send = async (body: ReportRequest) => {
     setStatus({ kind: "busy" });
@@ -134,7 +137,7 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void send({ mode: "text", text, zone, reporter });
+            void send({ mode: "text", text, zone, reporter, ...(dog ? { dog } : {}) });
           }}
           className="space-y-3"
         >
@@ -150,6 +153,7 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
             placeholder="A brown dog bit my leg near the canteen. It bled."
             className="block w-full rounded-md border bg-background px-3 py-2 text-base focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
+          <DogPhoto onDog={setDog} />
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             Try an example:
             {EXAMPLES.map((ex) => (

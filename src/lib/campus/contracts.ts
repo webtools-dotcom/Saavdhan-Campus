@@ -12,6 +12,8 @@ export const ReportRequestSchema = z.discriminatedUnion("mode", [
       text: z.string().trim().min(5).max(1200),
       zone: ZoneIdSchema,
       reporter: ReporterSchema,
+      /** From a photo via /api/describe-dog; overrides what the text says about the dog. */
+      dog: DogDescriptorSchema.nullable().optional(),
     })
     .strict(),
   z
