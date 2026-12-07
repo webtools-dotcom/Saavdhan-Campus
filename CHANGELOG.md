@@ -16,6 +16,12 @@
 - Gemini safety settings on every call (block only high-probability harm, so wound descriptions
   still go through).
 
+- NMIET Talegaon live pilot tab on the officer desk: a satellite map of the real campus, reports
+  filed from `/?campus=nmiet`, kept apart from the demo data. Sample data appears only behind a
+  switch and is labelled as sample data on screen.
+- Redesigned interface: split report layout with a step timeline, KPI strip, site-plan campus map
+  with dog routes, consistent light and dark themes, reduced motion respected.
+
 ### Fixed
 
 - Dates use India time, so a bite at 1:30 AM is not logged as the previous day.

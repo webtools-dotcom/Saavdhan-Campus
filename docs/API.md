@@ -97,14 +97,14 @@ dashboard polls every 5 s and a campus Wi-Fi shares one IP.
 Header `x-officer-pin` must match `OFFICER_PIN` (constant-time compare). With no PIN configured every
 call is 401. The rate limit runs before the PIN check. Body is one of:
 
-| `action`              | Fields                                                            | Effect                                          |
-| --------------------- | ----------------------------------------------------------------- | ----------------------------------------------- |
-| `notify_municipality` | `incidentId`                                                      | Marks the bite as reported to the municipality  |
-| `dose_taken`          | `incidentId`, `visit` (1–5)                                       | Marks a vaccine visit as taken                  |
-| `dog_outcome`         | `incidentIds` (1–20), `outcome` (`moved_to_shelter`, `not_found`) | Records what happened to a dog                  |
-| `close`               | `incidentId`                                                      | Closes a case                                   |
-| `log_inspection`      | `issuesFound` (0–100), `zonesChecked` (optional)                  | Logs today's campus inspection                  |
-| `reset_demo`          | none                                                              | Deletes stored records, back to the demo campus |
+| `action`              | Fields                                                            | Effect                                           |
+| --------------------- | ----------------------------------------------------------------- | ------------------------------------------------ |
+| `notify_municipality` | `incidentId`                                                      | Marks the bite as reported to the municipality   |
+| `dose_taken`          | `incidentId`, `visit` (1–5)                                       | Marks a vaccine visit as taken                   |
+| `dog_outcome`         | `incidentIds` (1–20), `outcome` (`moved_to_shelter`, `not_found`) | Records what happened to a dog                   |
+| `close`               | `incidentId`                                                      | Closes a case                                    |
+| `log_inspection`      | `issuesFound` (0–100), `zonesChecked` (optional)                  | Logs today's campus inspection                   |
+| `reset_demo`          | none                                                              | Deletes all stored records, demo and NMIET pilot |
 
 Returns the updated dashboard (same shape as `GET /api/campus`). 400 if the action does not apply to
 that incident.

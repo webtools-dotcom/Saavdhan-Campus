@@ -48,7 +48,8 @@ so the score moves the moment an officer acts.
 
 `getStore()` uses Firestore when service-account variables are set, otherwise an in-memory store.
 Each record is one document. Reads merge stored records over a demo campus generated relative to
-today, so the demo never goes stale. `reset_demo` deletes stored records.
+today, so the demo never goes stale. NMIET pilot reports carry `campus: "nmiet"` and are kept
+apart by `stateFor()` in `src/lib/campus/nmiet.ts`. `reset_demo` deletes all stored records.
 
 ## Decisions and their limits
 

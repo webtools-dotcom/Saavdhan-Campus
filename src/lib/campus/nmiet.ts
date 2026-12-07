@@ -3,6 +3,9 @@
  * Dabhade, Pune. Zones keep the demo campus ids so the same rules and sample data apply; only the
  * labels and positions are real. Positions were placed by hand on satellite imagery; edit
  * NMIET_ZONES to correct them.
+ *
+ * ponytail: same-dog matching still uses the demo layout distances between zone ids; switch to
+ * distances from these coordinates if the pilot grows past the shared zone list.
  */
 import type { CampusId, CampusState } from "./types";
 import type { ZoneId } from "./zones";

@@ -6,6 +6,7 @@ import type { ReportResponse } from "@/lib/campus/contracts";
 import { buildDashboard } from "@/lib/campus/dashboard";
 import { demoState } from "@/lib/campus/sample";
 import { buildCarePlan } from "@/lib/saavdhan/guidance";
+import { NmietPilot } from "./nmiet-pilot";
 import { OfficerDashboard } from "./officer-dashboard";
 import { ReportPanel } from "./report-panel";
 import { ReportResult } from "./report-result";
@@ -130,5 +131,27 @@ describe("officer dashboard", () => {
     const init = call?.[1];
     expect(new Headers(init?.headers).get("x-officer-pin")).toBe("482913");
     expect(JSON.parse(init?.body as string)).toMatchObject({ action: "dog_outcome" });
+  });
+});
+
+describe("NMIET live pilot", () => {
+  it("starts empty with real reports only, and labels sample data clearly", async () => {
+    const empty = buildDashboard({ ...demoState(NOW), incidents: [], inspections: [] }, NOW);
+    const sample = buildDashboard(demoState(NOW), NOW);
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>((url) =>
+      Promise.resolve(Response.json(url.includes("sample=1") ? sample : empty)),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { container } = render(<NmietPilot />);
+    await waitFor(() => expect(screen.getByText("No live reports yet")).toBeTruthy());
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/campus?campus=nmiet");
+    expect(screen.queryByText(/Sample data for demonstration only/)).toBeNull();
+    const r = await axe.run(container, noContrast);
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+
+    fireEvent.click(screen.getByRole("switch", { name: "Sample data" }));
+    await waitFor(() => expect(screen.getByText("Sample reports")).toBeTruthy());
+    expect(screen.getByText(/Sample data for demonstration only/)).toBeTruthy();
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("/api/campus?campus=nmiet&sample=1");
   });
 });

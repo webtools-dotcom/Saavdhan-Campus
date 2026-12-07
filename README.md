@@ -163,7 +163,7 @@ Measured on 7 Dec 2026 against the live Vercel deployment and a local production
 | Marathi bite report through the agent          | 2 turns, 3.2 s, 2,266 input tokens, category III, linked to 5 earlier reports                             |
 | Photo description (a tan-and-white pariah dog) | 2.4 s to 5 s; colours and patches correct, ear not notched, size and collar left "unknown" as not visible |
 | Dashboard read from Firestore on the live site | 0.27 s to 0.52 s over 3 requests, each showing the new report                                             |
-| Automated tests                                | 95 passing; coverage 96% of lines and 86% of branches                                                     |
+| Automated tests                                | 105 passing; coverage 96% of lines and 86% of branches                                                    |
 | Accessibility                                  | 0 axe-core violations on both pages, checked by the test suite                                            |
 
 ## Technology stack
@@ -195,9 +195,11 @@ src/
     rabies/                  NRCP 2019 exposure categories and vaccine schedules
     dogs/                    dog descriptors, similarity, repeat-dog clustering
     saavdhan/                care plans, safety checks on explanations, .ics reminders
-    campus/                  zones, incidents, compliance checks, dashboard, officer actions
+    campus/                  zones, incidents, compliance checks, dashboard, officer actions,
+                             NMIET pilot zones and map projection (nmiet.ts)
     server/                  Gemini client and agent loop, Firestore store, rate limit, HTTP helpers
-  components/campus/         report panel, result card, map, logbook, adherence, compliance
+  components/campus/         report panel, result card, site-plan map, KPI strip, logbook, adherence,
+                             compliance, NMIET pilot (satellite-map, nmiet-pilot, officer-tabs)
 ```
 
 ## Run it locally
