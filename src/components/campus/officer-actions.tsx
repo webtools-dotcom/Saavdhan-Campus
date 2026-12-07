@@ -44,7 +44,7 @@ export function OfficerActions({
   };
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3">
       {pin && onAct ? (
         <>
           <p className="flex items-center gap-1.5 text-sm font-medium">
@@ -81,11 +81,10 @@ export function OfficerActions({
           <Input
             id="officer-pin"
             type="password"
-            inputMode="numeric"
             autoComplete="off"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="h-8 w-28"
+            className="h-8 w-36"
           />
           <Button size="sm" type="submit" variant="outline">
             Unlock actions

@@ -118,6 +118,8 @@ describe("officer dashboard", () => {
     render(<OfficerDashboard />);
     await waitFor(() => expect(screen.getByText(/Act first/)).toBeTruthy());
     expect(screen.queryByRole("button", { name: "Mark moved to shelter" })).toBeNull();
+    // A PIN can contain letters, so phones must show the full keyboard.
+    expect(screen.getByLabelText("Officer PIN").getAttribute("inputmode")).toBeNull();
 
     fireEvent.change(screen.getByLabelText("Officer PIN"), { target: { value: "482913" } });
     fireEvent.click(screen.getByRole("button", { name: "Unlock actions" }));

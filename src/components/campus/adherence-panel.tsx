@@ -30,8 +30,8 @@ export function AdherencePanel({
     );
   return (
     <section aria-labelledby="adherence-title" className="rounded-xl border bg-card p-5">
-      <h2 id="adherence-title" className="flex items-center gap-2 text-lg font-semibold">
-        <Syringe className="size-5 text-primary" aria-hidden="true" />
+      <h2 id="adherence-title" className="flex items-center gap-2 font-semibold">
+        <Syringe className="size-4 text-muted-foreground" aria-hidden="true" />
         Vaccine courses
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

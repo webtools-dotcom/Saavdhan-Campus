@@ -31,7 +31,10 @@ export function WashTimer() {
   const progress = 1 - left / WASH_SECONDS;
 
   return (
-    <section aria-labelledby="wash-title" className="rounded-xl border bg-card p-5">
+    <section
+      aria-labelledby="wash-title"
+      className="rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6"
+    >
       <div className="flex items-start gap-3">
         <Droplets className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0 flex-1">
@@ -44,7 +47,7 @@ export function WashTimer() {
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <span
-              className="font-mono text-4xl font-semibold tabular-nums"
+              className="font-mono text-5xl font-semibold tracking-tight tabular-nums"
               aria-label={`${mm} minutes ${ss} seconds left`}
             >
               {mm}:{ss}
@@ -72,7 +75,7 @@ export function WashTimer() {
               </Button>
             </div>
           </div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          <div className="mt-4 h-1 overflow-hidden rounded-full bg-primary/15" aria-hidden="true">
             <div
               className="h-full bg-primary transition-[width] motion-reduce:transition-none"
               style={{ width: `${progress * 100}%` }}

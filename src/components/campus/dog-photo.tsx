@@ -113,7 +113,11 @@ export function DogPhoto({ onDog }: { onDog: (dog: DogDescriptor | null) => void
             capture="environment"
             className="sr-only"
             disabled={state.kind === "busy"}
-            onChange={(e) => void pick(e.target.files?.[0])}
+            onChange={(e) => {
+              void pick(e.target.files?.[0]);
+              // Allow choosing the same file again after removing it.
+              e.target.value = "";
+            }}
           />
         </label>
       )}

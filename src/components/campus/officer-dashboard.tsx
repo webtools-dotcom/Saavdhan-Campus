@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowLeft, Radio } from "lucide-react";
-import Link from "next/link";
+import { Siren } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { OfficerAction } from "@/lib/campus/actions";
@@ -10,6 +9,7 @@ import type { CampusDashboard } from "@/lib/campus/dashboard";
 import { AdherencePanel } from "./adherence-panel";
 import { CampusMap } from "./campus-map";
 import { CompliancePanel } from "./compliance-panel";
+import { KpiStrip } from "./kpi-strip";
 import { Logbook } from "./logbook";
 import { OfficerActions, sendOfficerAction } from "./officer-actions";
 
@@ -81,42 +81,52 @@ export function OfficerDashboard() {
   const top = data?.repeatDogs.find((d) => d.bites + d.aggressive > 0 && d.unresolved);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Report an incident
-      </Link>
-      <header className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-primary">Nodal officer dashboard</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {data?.config.campusName ?? "Campus"} · dog-bite safety
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="font-mono text-xs tracking-[0.14em] text-primary uppercase">
+            Nodal officer desk
+          </p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            {data?.config.campusName ?? "Campus"}
           </h1>
           {data?.config.nodalOfficer && (
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Nodal officer: {data.config.nodalOfficer.name}, {data.config.nodalOfficer.designation}
             </p>
           )}
         </div>
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground" aria-live="polite">
-          <Radio
-            className={`size-4 ${error ? "text-destructive" : "text-primary motion-safe:animate-pulse"}`}
-            aria-hidden="true"
-          />
+        <p
+          className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs text-muted-foreground"
+          aria-live="polite"
+        >
+          <span className="relative flex size-2" aria-hidden="true">
+            {!error && (
+              <span className="absolute inline-flex size-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
+            )}
+            <span
+              className={`relative inline-flex size-2 rounded-full ${error ? "bg-destructive" : "bg-primary"}`}
+            />
+          </span>
           {error ? "Connection lost, retrying" : "Live · updates every 5 seconds"}
         </p>
       </header>
 
       {!data ? (
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <Skeleton className="h-96 w-full" />
-          <Skeleton className="h-96 w-full" />
+        <div aria-busy="true" aria-label="Loading the campus dashboard">
+          <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border lg:grid-cols-4">
+            {[0, 1, 2, 3].map((k) => (
+              <Skeleton key={k} className="h-32 rounded-none" />
+            ))}
+          </div>
+          <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            <Skeleton className="h-[480px] lg:col-span-5" />
+            <Skeleton className="h-[480px] lg:col-span-7" />
+          </div>
         </div>
       ) : (
         <>
+          <KpiStrip data={data} />
           <OfficerActions
             pin={pin}
             onPin={(p) => {
@@ -127,10 +137,14 @@ export function OfficerDashboard() {
             message={message}
           />
           {top && (
-            <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
-              <p className="min-w-0 flex-1">
-                <strong>Act first:</strong> one {top.sterilised === false ? "unsterilised " : ""}dog
-                is linked to {top.reportIds.length} reports around {top.area} ({top.bites} bites,{" "}
+            <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-destructive/30 bg-destructive/[0.06] p-4 sm:p-5">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-destructive/15 text-destructive">
+                <Siren className="size-5" aria-hidden="true" />
+              </span>
+              <p className="min-w-0 flex-1 text-sm leading-relaxed">
+                <strong className="font-semibold">Act first:</strong> one{" "}
+                {top.sterilised === false ? "unsterilised " : ""}dog is linked to{" "}
+                {top.reportIds.length} reports around {top.area} ({top.bites} bites,{" "}
                 {top.aggressive} aggressive) and is still on campus. The Supreme Court order
                 requires it to be moved to a shelter, not released here.
               </p>
@@ -154,20 +168,20 @@ export function OfficerDashboard() {
               )}
             </div>
           )}
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-3">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-5">
               <CampusMap zones={data.zones} dogs={data.repeatDogs} logbook={data.logbook} />
             </div>
-            <div className="space-y-6 lg:col-span-2">
-              <AdherencePanel data={data.adherence} onAct={onAct} />
+            <div className="min-w-0 lg:col-span-7">
+              <CompliancePanel checks={data.checks} />
             </div>
           </div>
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-3">
-              <Logbook entries={data.logbook} now={data.now} fresh={fresh} onAct={onAct} />
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-4">
+              <AdherencePanel data={data.adherence} onAct={onAct} />
             </div>
-            <div className="lg:col-span-2">
-              <CompliancePanel score={data.score} checks={data.checks} />
+            <div className="min-w-0 lg:col-span-8">
+              <Logbook entries={data.logbook} now={data.now} fresh={fresh} onAct={onAct} />
             </div>
           </div>
         </>

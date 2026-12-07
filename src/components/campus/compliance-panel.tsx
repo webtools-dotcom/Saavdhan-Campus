@@ -11,53 +11,31 @@ const ICON = {
   fail: { Icon: CircleX, className: "text-destructive", label: "Not met" },
 } as const;
 
-export function CompliancePanel({ score, checks }: { score: number; checks: ComplianceCheck[] }) {
-  const r = 34;
-  const circ = 2 * Math.PI * r;
+export function CompliancePanel({ checks }: { checks: ComplianceCheck[] }) {
+  const open = checks.filter((c) => c.status !== "ok").length;
   return (
-    <section aria-labelledby="compliance-title" className="rounded-xl border bg-card p-5">
-      <div className="flex items-center gap-5">
-        <svg viewBox="0 0 80 80" className="size-20 shrink-0" aria-hidden="true">
-          <circle cx="40" cy="40" r={r} className="fill-none stroke-muted" strokeWidth="8" />
-          <circle
-            cx="40"
-            cy="40"
-            r={r}
-            className={`fill-none ${score >= 80 ? "stroke-primary" : score >= 50 ? "stroke-amber-500" : "stroke-destructive"}`}
-            strokeWidth="8"
-            strokeLinecap="round"
-            strokeDasharray={`${(score / 100) * circ} ${circ}`}
-            transform="rotate(-90 40 40)"
-          />
-          <text
-            x="40"
-            y="46"
-            textAnchor="middle"
-            className="fill-foreground text-[18px] font-semibold"
-          >
-            {score}%
-          </text>
-        </svg>
-        <div>
-          <h2 id="compliance-title" className="text-lg font-semibold">
-            Compliance with the Supreme Court and UGC directions
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Computed live from the logbook. {checks.filter((c) => c.status !== "ok").length} items
-            need action.
-          </p>
-        </div>
+    <section aria-labelledby="compliance-title" className="h-full rounded-xl border bg-card">
+      <div className="border-b px-5 py-4">
+        <h2 id="compliance-title" className="font-semibold">
+          Supreme Court and UGC checklist
+        </h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          Computed live from the logbook. {open} of {checks.length} items need action.
+        </p>
       </div>
-      <ul className="mt-5 divide-y">
+      <ul className="grid gap-x-6 px-5 xl:grid-cols-2">
         {checks.map((c) => {
           const { Icon, className, label } = ICON[c.status];
           return (
-            <li key={c.id} className="flex gap-3 py-3">
-              <Icon className={`mt-0.5 size-5 shrink-0 ${className}`} aria-label={label} />
+            <li
+              key={c.id}
+              className="flex gap-3 border-b py-3.5 last:border-b-0 xl:[&:nth-last-child(2)]:border-b-0"
+            >
+              <Icon className={`mt-0.5 size-[18px] shrink-0 ${className}`} aria-label={label} />
               <div className="min-w-0">
                 <p className="text-sm font-medium">{c.title}</p>
-                <p className="text-sm text-muted-foreground">{c.evidence}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground/80">{c.basis}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">{c.evidence}</p>
+                <p className="mt-1 font-mono text-[11px] text-muted-foreground/80">{c.basis}</p>
               </div>
             </li>
           );

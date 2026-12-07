@@ -17,7 +17,7 @@ Ecosystems_ · Vertical: **Campus**
 
 </div>
 
-![Nodal officer dashboard: a campus map with one dog's six reports joined between the canteen and the girls' hostel, an "Act first" alert, missed vaccine doses, the incident logbook and a 50% compliance score with eight legal checks](docs/screenshots/officer-dashboard.png)
+![Nodal officer desk: compliance 50%, 2 bites in 30 days, 2 missed vaccine doses and 1 repeat dog still on campus, an "Act first" alert, the campus map and the Supreme Court and UGC checklist](docs/screenshots/officer-dashboard.png)
 
 ## The problem
 
@@ -66,7 +66,7 @@ and two students were hospitalised in Bengaluru ([Deccan Herald](https://www.dec
 | Optional dog photo: Gemini describes it so the same dog is linked later   | **Compliance score** from 8 checks, each citing its legal or medical basis       |
 |                                                                           | PIN-protected actions: notified, dose taken, moved to shelter, inspection, reset |
 
-![Result of a Marathi bite report: case number, category III, four dated vaccine visits, immunoglobulin deadline, a warning that this dog has 5 earlier reports, and next steps in Marathi](docs/screenshots/bite-result.png)
+![Result of a Marathi bite report: the 15-minute wash timer, case number, category III, four dated vaccine visits, immunoglobulin deadline, a warning that this dog has 5 earlier reports, and next steps in Marathi](docs/screenshots/bite-result.png)
 
 ## Approach and logic: the model understands, the code decides
 

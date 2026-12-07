@@ -36,7 +36,7 @@ const REPORTERS: { value: Reporter; label: string }[] = [
 ];
 
 const select =
-  "mt-1.5 block w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "mt-2 block h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 type Status = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string };
 
@@ -49,6 +49,8 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [offline, setOffline] = useState(false);
   const [dog, setDog] = useState<DogDescriptor | null>(null);
+  // Bumped after each sent report so the photo picker starts empty for the next one.
+  const [photoKey, setPhotoKey] = useState(0);
 
   const send = async (body: ReportRequest) => {
     setStatus({ kind: "busy" });
@@ -77,6 +79,8 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
       }
       onResult((await res.json()) as ReportResponse);
       setText("");
+      setDog(null);
+      setPhotoKey((k) => k + 1);
       setStatus({ kind: "idle" });
     } catch {
       setMode("form");
@@ -119,14 +123,11 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
           </select>
         </label>
       </div>
-      <p className="-mt-2 text-xs text-muted-foreground">
-        No name or phone number is asked or stored. You get a case number instead.
-      </p>
 
       {offline && (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-md border bg-muted/50 p-3 text-sm"
+          className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm"
         >
           <WifiOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           The AI is not reachable right now. Answer a few questions instead; the advice is the same.
@@ -139,7 +140,7 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
             e.preventDefault();
             void send({ mode: "text", text, zone, reporter, ...(dog ? { dog } : {}) });
           }}
-          className="space-y-3"
+          className="space-y-4"
         >
           <label className="block text-sm font-medium" htmlFor="report">
             What happened? Write in Marathi, Hindi or English.
@@ -149,13 +150,16 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={1200}
-            rows={4}
+            rows={5}
             placeholder="A brown dog bit my leg near the canteen. It bled."
-            className="block w-full rounded-md border bg-background px-3 py-2 text-base focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="-mt-1 block w-full resize-y rounded-md border border-input bg-background px-3.5 py-3 text-base leading-relaxed transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
-          <DogPhoto onDog={setDog} />
+          <p className="-mt-2 text-right font-mono text-[11px] text-muted-foreground tabular-nums">
+            {text.length}/1200
+          </p>
+          <DogPhoto key={photoKey} onDog={setDog} />
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            Try an example:
+            <span className="mr-1">Try an example</span>
             {EXAMPLES.map((ex) => (
               <button
                 key={ex.label}
@@ -164,21 +168,31 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
                   setText(ex.text);
                   setZone(ex.zone);
                 }}
-                className="rounded-full border px-2.5 py-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="rounded-full border bg-background px-3 py-1 text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {ex.label}
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit" disabled={busy || text.trim().length < 5}>
+          <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center">
+            <Button type="button" variant="ghost" onClick={() => setMode("form")}>
+              Answer questions instead
+            </Button>
+            <Button
+              type="submit"
+              size="lg"
+              className="h-10 px-5 sm:ml-auto sm:min-w-44"
+              disabled={busy || text.trim().length < 5}
+            >
               {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               Submit report
             </Button>
-            <Button type="button" variant="outline" onClick={() => setMode("form")}>
-              Answer questions instead
-            </Button>
           </div>
+          {busy && (
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              Gemini is reading your report. This usually takes 3 to 8 seconds.
+            </p>
+          )}
         </form>
       ) : (
         <ReportForm

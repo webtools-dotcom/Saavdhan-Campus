@@ -1,14 +1,18 @@
 "use client";
 
-import { CalendarPlus, Phone, ShieldAlert, Siren, Sparkles, TriangleAlert } from "lucide-react";
+import { CalendarPlus, Phone, ScanText, ShieldAlert, Siren, TriangleAlert } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import type { ReportResponse } from "@/lib/campus/contracts";
 import { zoneById } from "@/lib/campus/zones";
 import { buildIcs, formatDay, urgencyHeadline } from "@/lib/saavdhan/present";
 
 const LANGUAGE = { en: "English", hi: "Hindi", mr: "Marathi" } as const;
+const CATEGORY_TONE = {
+  I: "border-border bg-muted text-muted-foreground",
+  II: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  III: "border-destructive/40 bg-destructive/10 text-destructive",
+} as const;
 const KIND_LABEL = {
   bite: "Bite logged",
   aggressive: "Aggressive dog logged",
@@ -18,7 +22,7 @@ const KIND_LABEL = {
 export function ReportResult({ result }: { result: ReportResponse }) {
   const heading = useRef<HTMLHeadingElement>(null);
   // Move focus to the result so screen-reader and keyboard users land on it.
-  useEffect(() => heading.current?.focus(), [result]);
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [result]);
 
   const care = result.care;
   const icsHref = care?.schedule
@@ -26,17 +30,20 @@ export function ReportResult({ result }: { result: ReportResponse }) {
     : null;
 
   return (
-    <section aria-labelledby="result-title" className="space-y-5 rounded-xl border bg-card p-5">
+    <section
+      aria-labelledby="result-title"
+      className="space-y-6 rounded-xl border bg-card p-5 shadow-[0_1px_2px_oklch(0_0_0/0.04),0_8px_24px_-12px_oklch(0_0_0/0.12)] sm:p-6"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
             {KIND_LABEL[result.kind]} · {zoneById(result.zone).name}
           </p>
           <h2
             id="result-title"
             ref={heading}
             tabIndex={-1}
-            className="mt-1 text-xl font-semibold outline-none"
+            className="mt-2 text-2xl font-semibold tracking-tight text-balance outline-none"
           >
             {care
               ? urgencyHeadline(care.assessment)
@@ -44,16 +51,22 @@ export function ReportResult({ result }: { result: ReportResponse }) {
           </h2>
         </div>
         {care && (
-          <Badge variant={care.assessment.category === "III" ? "destructive" : "secondary"}>
+          <span
+            className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-xs font-medium ${CATEGORY_TONE[care.assessment.category]}`}
+          >
             Category {care.assessment.category}
-          </Badge>
+          </span>
         )}
       </div>
 
-      <div className="rounded-lg border bg-muted/40 p-4">
-        <p className="text-xs text-muted-foreground">Your case number</p>
-        <p className="font-mono text-3xl font-semibold tracking-wider">{result.caseRef}</p>
-        <p className="mt-1 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 rounded-lg border border-dashed bg-muted/40 px-4 py-3.5">
+        <div>
+          <p className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
+            Your case number
+          </p>
+          <p className="mt-1 font-mono text-3xl font-semibold tracking-wider">{result.caseRef}</p>
+        </div>
+        <p className="max-w-56 text-xs text-muted-foreground sm:text-right">
           {care
             ? "Show it at the clinic so your doses are tracked."
             : "Quote it if the dog is seen again."}
@@ -63,18 +76,17 @@ export function ReportResult({ result }: { result: ReportResponse }) {
       {care?.schedule && (
         <div>
           <h3 className="text-sm font-medium">Vaccine visits</h3>
-          <ol className="mt-2 grid gap-2 sm:grid-cols-2">
+          <ol className="mt-3 grid grid-cols-2 gap-x-4 gap-y-5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
             {care.schedule.doses.map((d) => (
               <li
                 key={d.visit}
-                className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
+                className={`border-t-2 pt-2.5 ${d.day === 0 ? "border-primary" : "border-border"}`}
               >
-                <span>
-                  Visit {d.visit} <span className="text-muted-foreground">· day {d.day}</span>
-                </span>
-                <span className="font-medium tabular-nums">
+                <p className="font-mono text-[11px] text-muted-foreground uppercase">Day {d.day}</p>
+                <p className="mt-0.5 font-semibold tabular-nums">
                   {d.day === 0 ? "Today" : formatDay(d.date)}
-                </span>
+                </p>
+                <p className="text-xs text-muted-foreground">Visit {d.visit}</p>
               </li>
             ))}
           </ol>
@@ -125,7 +137,7 @@ export function ReportResult({ result }: { result: ReportResponse }) {
           <p className="mt-3 text-sm text-muted-foreground">{result.explanation.summary}</p>
         )}
         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Sparkles className="size-3.5" aria-hidden="true" />
+          <ScanText className="size-3.5 shrink-0" aria-hidden="true" />
           {result.explanation.source === "gemini"
             ? `Understood and explained by Gemini in ${LANGUAGE[result.explanation.language]}. Category and dates come from tested rules based on India's national rabies guidelines.`
             : "Standard steps from India's national rabies guidelines."}
@@ -144,7 +156,7 @@ export function ReportResult({ result }: { result: ReportResponse }) {
       </div>
 
       {result.agent && (
-        <p className="border-t pt-3 text-xs text-muted-foreground">
+        <p className="border-t pt-3 font-mono text-[11px] text-muted-foreground">
           Agent: {result.agent.steps.map((s) => s.tool).join(" → ")} · {result.agent.turns} turns ·{" "}
           {(result.agent.latencyMs / 1000).toFixed(1)} s ·{" "}
           {result.agent.promptTokens.toLocaleString("en-IN")} tokens in

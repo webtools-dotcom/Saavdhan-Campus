@@ -49,14 +49,17 @@ export function Logbook({
   onAct?: ((action: OfficerAction, done: string) => void) | undefined;
 }) {
   return (
-    <section aria-labelledby="log-title" className="rounded-xl border bg-card">
-      <h2 id="log-title" className="p-5 pb-3 text-lg font-semibold">
-        Incident logbook
-      </h2>
+    <section aria-labelledby="log-title" className="overflow-hidden rounded-xl border bg-card">
+      <div className="flex items-baseline justify-between gap-3 border-b px-5 py-4">
+        <h2 id="log-title" className="font-semibold">
+          Incident logbook
+        </h2>
+        <p className="font-mono text-xs text-muted-foreground">{entries.length} entries</p>
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">Dog incidents on campus, newest first</caption>
-          <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+          <thead className="bg-muted/40 text-left font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
             <tr>
               <th scope="col" className="px-4 py-2">
                 Case
@@ -87,7 +90,7 @@ export function Logbook({
               return (
                 <tr
                   key={e.id}
-                  className={`border-t transition-colors motion-reduce:transition-none ${fresh.has(e.id) ? "bg-primary/10" : ""}`}
+                  className={`border-t transition-colors hover:bg-muted/40 motion-reduce:transition-none ${fresh.has(e.id) ? "bg-primary/10" : ""}`}
                 >
                   <th
                     scope="row"

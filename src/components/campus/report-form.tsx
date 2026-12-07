@@ -31,7 +31,7 @@ const COLOURS: DogDescriptor["colours"][number][] = [
   "cream",
 ];
 const select =
-  "mt-1.5 block w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "mt-2 block h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 export interface FormReport {
   kind: ReportKind;
