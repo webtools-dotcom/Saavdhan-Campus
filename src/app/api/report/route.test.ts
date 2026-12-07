@@ -146,15 +146,13 @@ describe("POST /api/report", () => {
   });
 
   it("replaces model text that says a needed vaccine is not needed", async () => {
-    generateContent
-      .mockResolvedValueOnce(turn("record_report", biteFacts))
-      .mockResolvedValueOnce(
-        turn("submit_explanation", {
-          ...explanation,
-          language: "en",
-          summary: "You do not need the vaccine.",
-        }),
-      );
+    generateContent.mockResolvedValueOnce(turn("record_report", biteFacts)).mockResolvedValueOnce(
+      turn("submit_explanation", {
+        ...explanation,
+        language: "en",
+        summary: "You do not need the vaccine.",
+      }),
+    );
 
     const body = (await (await post(textReq)).json()) as ReportResponse;
 

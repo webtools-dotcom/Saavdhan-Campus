@@ -83,7 +83,7 @@ export function zoneActivity(
   }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 }
 
-export interface DoseDue {
+interface DoseDue {
   incidentId: string;
   caseRef: string;
   visit: number;

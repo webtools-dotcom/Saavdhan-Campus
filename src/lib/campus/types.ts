@@ -19,7 +19,7 @@ export type Reporter = z.infer<typeof ReporterSchema>;
  */
 export type DogOutcome = "pending" | "moved_to_shelter" | "not_found";
 
-export interface DoseStatus {
+interface DoseStatus {
   visit: number;
   day: number;
   date: string;

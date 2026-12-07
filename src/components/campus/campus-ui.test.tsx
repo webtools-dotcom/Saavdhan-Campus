@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import axe from "axe-core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ReportResponse } from "@/lib/campus/contracts";
+import { buildDashboard } from "@/lib/campus/dashboard";
+import { demoState } from "@/lib/campus/sample";
+import { buildCarePlan } from "@/lib/saavdhan/guidance";
+import { OfficerDashboard } from "./officer-dashboard";
+import { ReportPanel } from "./report-panel";
+import { ReportResult } from "./report-result";
+import { StudentApp } from "./student-app";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const NOW = new Date("2026-12-08T06:30:00.000Z");
+const noContrast = { rules: { "color-contrast": { enabled: false } } };
+
+function biteResponse(): ReportResponse {
+  return {
+    caseRef: "SV-2001",
+    kind: "bite",
+    zone: "canteen",
+    reportedAt: NOW.toISOString(),
+    care: buildCarePlan(
+      {
+        animal: "dog",
+        contacts: ["bite_through_skin"],
+        previouslyVaccinated: false,
+        immunocompromised: false,
+      },
+      "2026-12-08",
+    ),
+    explanation: { source: "rules", language: "en", summary: null, nextSteps: ["Wash the wound."] },
+    sameDogReports: 5,
+    agent: null,
+  };
+}
+
+describe("student side", () => {
+  it("has no axe violations", async () => {
+    const { container } = render(<StudentApp />);
+    const r = await axe.run(container, noContrast);
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("shows the case number, 4 visits and the repeat-dog warning for a bite", () => {
+    render(<ReportResult result={biteResponse()} />);
+    expect(screen.getByText("SV-2001")).toBeTruthy();
+    expect(screen.getAllByText(/^Visit \d/)).toHaveLength(4);
+    expect(screen.getByText(/5 earlier reports on campus/)).toBeTruthy();
+  });
+
+  it("switches to the offline form when the model is unavailable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response('{"error":"model_unavailable"}', { status: 503 }))),
+    );
+    render(<ReportPanel onResult={() => undefined} />);
+    fireEvent.change(screen.getByLabelText(/What happened\? Write/), {
+      target: { value: "A dog bit my leg near the canteen" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Submit report" }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/not reachable/));
+    expect(screen.getByText("Bitten or scratched")).toBeTruthy();
+  });
+
+  it("the offline form sends a structured bite", async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(Response.json(biteResponse(), { status: 201 })));
+    vi.stubGlobal("fetch", fetchMock);
+    const onResult = vi.fn();
+    render(<ReportPanel onResult={onResult} />);
+    fireEvent.click(screen.getByRole("button", { name: "Answer questions instead" }));
+    fireEvent.click(screen.getByLabelText("Bite that broke the skin or bled"));
+    fireEvent.click(screen.getByRole("button", { name: "Submit report" }));
+    await waitFor(() => expect(onResult).toHaveBeenCalled());
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body,
+    ) as { mode: string; kind: string; exposure: { contacts: string[] } };
+    expect(body).toMatchObject({ mode: "form", kind: "bite" });
+    expect(body.exposure.contacts).toEqual(["bite_through_skin"]);
+  });
+});
+
+describe("officer dashboard", () => {
+  it("renders the live dashboard with no axe violations", async () => {
+    const dashboard = buildDashboard(demoState(NOW), NOW);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(Response.json(dashboard))),
+    );
+    const { container } = render(<OfficerDashboard />);
+    await waitFor(() => expect(screen.getByText(/Act first/)).toBeTruthy());
+    expect(screen.getByText("50%")).toBeTruthy();
+    expect(screen.getAllByRole("row").length).toBeGreaterThan(10);
+    const r = await axe.run(container, noContrast);
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("says when the connection is lost", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("offline"))),
+    );
+    render(<OfficerDashboard />);
+    await waitFor(() => expect(screen.getByText(/Connection lost/)).toBeTruthy());
+  });
+});

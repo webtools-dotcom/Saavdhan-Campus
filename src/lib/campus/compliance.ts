@@ -8,7 +8,7 @@ import { adherence, isoDate, repeatDogs } from "./activity";
 import type { CampusState } from "./types";
 import { zoneById } from "./zones";
 
-export type CheckStatus = "ok" | "warn" | "fail";
+type CheckStatus = "ok" | "warn" | "fail";
 
 export interface ComplianceCheck {
   id: string;
