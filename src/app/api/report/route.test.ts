@@ -16,7 +16,7 @@ const generateContent = vi.fn();
 vi.mock("@google/genai", async (importOriginal) => {
   const real = await importOriginal<typeof GenAI>();
   return {
-    FunctionCallingConfigMode: real.FunctionCallingConfigMode,
+    ...real,
     GoogleGenAI: class {
       models = { generateContent };
     },

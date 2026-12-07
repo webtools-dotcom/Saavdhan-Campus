@@ -8,6 +8,7 @@ import { z } from "zod";
 import {
   GeminiUnavailableError,
   ModelOutputError,
+  SAFETY_SETTINGS,
   geminiClient,
   toGeminiSchema,
   usageOf,
@@ -114,6 +115,7 @@ export async function runAgent<F>(opts: {
           tools: [{ functionDeclarations: declarations }],
           toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.ANY } },
           temperature: 0.2,
+          safetySettings: SAFETY_SETTINGS,
           abortSignal: AbortSignal.timeout(opts.callTimeoutMs ?? 15_000),
         },
       }),

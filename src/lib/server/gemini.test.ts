@@ -1,3 +1,4 @@
+import type * as GenAI from "@google/genai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
@@ -10,8 +11,9 @@ import {
 
 const mockGenerateContent = vi.fn();
 
-vi.mock("@google/genai", () => {
+vi.mock("@google/genai", async (importOriginal) => {
   return {
+    ...(await importOriginal<typeof GenAI>()),
     GoogleGenAI: class {
       models = {
         generateContent: mockGenerateContent,
@@ -56,6 +58,16 @@ describe("gemini client", () => {
     expect(res.attempts).toBe(1);
     expect(res.model).toBe("gemini-3.5-flash-lite");
     expect(res.latencyMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it("sends safety settings that block only high-probability harm", async () => {
+    mockGenerateContent.mockResolvedValueOnce({ text: JSON.stringify({ name: "a", count: 1 }) });
+    await generateJson({ system: "sys", prompt: "prompt", schema: testSchema });
+    const call = mockGenerateContent.mock.calls[0]?.[0] as {
+      config: { safetySettings: { category: string; threshold: string }[] };
+    };
+    expect(call.config.safetySettings).toHaveLength(4);
+    expect(call.config.safetySettings.every((s) => s.threshold === "BLOCK_ONLY_HIGH")).toBe(true);
   });
 
   it("retries on 429 then succeeds", async () => {

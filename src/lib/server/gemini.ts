@@ -1,5 +1,5 @@
 /** Server-only Gemini client: schema-constrained JSON output, timeouts, retry with backoff and a fallback model. */
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, HarmBlockThreshold, HarmCategory, type SafetySetting } from "@google/genai";
 import { z } from "zod";
 
 export class GeminiUnavailableError extends Error {}
@@ -23,6 +23,17 @@ export const backoff = {
 };
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/**
+ * Blocks only high-probability harmful output. Dog-bite reports describe wounds and blood, so a
+ * stricter "dangerous content" filter would refuse real medical reports.
+ */
+export const SAFETY_SETTINGS: SafetySetting[] = [
+  HarmCategory.HARM_CATEGORY_HARASSMENT,
+  HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+  HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+  HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+].map((category) => ({ category, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH }));
+
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 
 export function toGeminiSchema(schema: z.ZodType): Record<string, unknown> {
@@ -107,6 +118,7 @@ export async function generateJson<T>(opts: {
           responseJsonSchema: toGeminiSchema(opts.schema),
           temperature: 0.2,
           maxOutputTokens: 2048,
+          safetySettings: SAFETY_SETTINGS,
           abortSignal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
         },
       });

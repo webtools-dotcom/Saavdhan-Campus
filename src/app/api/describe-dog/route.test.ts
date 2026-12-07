@@ -1,10 +1,12 @@
+import type * as GenAI from "@google/genai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { backoff } from "@/lib/server/gemini";
 import { resetRateLimits } from "@/lib/server/rate-limit";
 import { POST } from "./route";
 
 const generateContent = vi.fn();
-vi.mock("@google/genai", () => ({
+vi.mock("@google/genai", async (importOriginal) => ({
+  ...(await importOriginal<typeof GenAI>()),
   GoogleGenAI: class {
     models = { generateContent };
   },

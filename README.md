@@ -242,6 +242,13 @@ only in environment variables. Every data route is size-capped, rate-limited and
 Security headers include a strict CSP and HSTS, and clients only ever see generic error codes. The
 full threat model is in [SECURITY.md](SECURITY.md).
 
+## More documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): layers, the report flow end to end, design decisions
+  and their limits
+- [docs/API.md](docs/API.md): every route, request and response shape, and error code
+- [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md)
+
 ## Build log
 
 The project is built on my own Next.js starter kit (security headers, Gemini client, rate limiting,
