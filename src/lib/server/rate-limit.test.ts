@@ -35,4 +35,10 @@ describe("rate-limit", () => {
     expect(afterWindow.ok).toBe(true);
     expect(afterWindow.retryAfterSec).toBe(0);
   });
+
+  it("honours a per-route maximum", () => {
+    resetRateLimits();
+    for (let i = 0; i < 120; i++) expect(checkRateLimit("poll", 1_000, 120).ok).toBe(true);
+    expect(checkRateLimit("poll", 1_000, 120).ok).toBe(false);
+  });
 });

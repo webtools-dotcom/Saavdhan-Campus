@@ -9,9 +9,11 @@ interface RateLimitEntry {
 
 const store = new Map<string, RateLimitEntry>();
 
+/** `max` per minute per key; defaults to 20. Read-only polling routes pass a higher value. */
 export function checkRateLimit(
   key: string,
   now = Date.now(),
+  max: number = RATE_LIMIT.max,
 ): { ok: boolean; retryAfterSec: number } {
   if (store.size > 5_000) {
     for (const [k, entry] of store.entries()) {
@@ -28,7 +30,7 @@ export function checkRateLimit(
     return { ok: true, retryAfterSec: 0 };
   }
 
-  if (entry.count >= RATE_LIMIT.max) {
+  if (entry.count >= max) {
     const remainingMs = entry.windowStart + RATE_LIMIT.windowMs - now;
     const retryAfterSec = Math.max(1, Math.ceil(remainingMs / 1000));
     return { ok: false, retryAfterSec };

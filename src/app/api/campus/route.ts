@@ -10,7 +10,9 @@ import { getStore } from "@/lib/server/store";
 export async function GET(request: Request): Promise<Response> {
   // Reading request headers makes this handler dynamic, so the log is never cached. Kept outside
   // the try block so Next.js's own dynamic-rendering signal is not caught and logged as an error.
-  const limit = checkRateLimit(`campus:${clientIp(request)}`);
+  // The dashboard polls every 5 s (12/min per tab), and a venue or campus Wi-Fi puts many devices
+  // behind one IP, so this read-only route allows 120/min instead of the default 20.
+  const limit = checkRateLimit(`campus:${clientIp(request)}`, Date.now(), 120);
   if (!limit.ok) {
     return jsonError("rate_limited", 429, { "Retry-After": String(limit.retryAfterSec) });
   }
