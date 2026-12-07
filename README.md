@@ -17,7 +17,7 @@ Ecosystems_ · Vertical: **Campus**
 
 </div>
 
-![Nodal officer desk: compliance 50%, 2 bites in 30 days, 2 missed vaccine doses and 1 repeat dog still on campus, an "Act first" alert, the campus map and the Supreme Court and UGC checklist](docs/screenshots/officer-dashboard.png)
+![Nodal officer desk: compliance score, bites, missed doses and repeat dogs; an "Act first" alert; a site plan of the campus with report heat per building and the repeat dog's route between the girls' hostel and the canteen; and the Supreme Court and UGC checklist](docs/screenshots/officer-dashboard.png)
 
 ## The problem
 
