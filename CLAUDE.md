@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-Hackathon project built on a generic starter kit (no business logic). An AI agent reviews the repo on
+Saavdhan Campus: a dog-bite safety desk for Indian colleges (student reports + nodal officer dashboard),
+built on a generic starter kit. An AI agent reviews the repo on
 Code Quality, Security, Efficiency, Testing, Accessibility and Problem Alignment; human judges pick the
 winner from a pitch. Everything claimed in docs must be true and verifiable in code.
 
