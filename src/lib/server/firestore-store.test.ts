@@ -19,7 +19,10 @@ vi.mock("firebase-admin/firestore", () => ({
         }),
         get: () =>
           Promise.resolve({
-            docs: [...col.values()].map((v) => ({ get: () => v.data })),
+            docs: [...col.entries()].map(([id, v]) => ({
+              get: () => v.data,
+              ref: { delete: () => Promise.resolve(void col.delete(id)) },
+            })),
           }),
       };
     },
@@ -82,5 +85,10 @@ describe("firestore store", () => {
     expect(state.incidents).toHaveLength(demo.incidents.length + 1);
     expect(state.incidents.find((i) => i.id === first.id)?.dogOutcome).toBe("not_found");
     expect(state.inspections.map((i) => i.id)).toContain("i-new");
+
+    await store.reset();
+    const after = await store.read();
+    expect(after.incidents).toHaveLength(demo.incidents.length);
+    expect(after.incidents.find((i) => i.id === first.id)?.dogOutcome).toBe(first.dogOutcome);
   });
 });

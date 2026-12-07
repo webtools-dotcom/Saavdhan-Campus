@@ -82,4 +82,11 @@ export class FirestoreStore implements CampusStore {
   async addInspection(inspection: Inspection): Promise<void> {
     await this.db.collection("inspections").doc(inspection.id).set(encode(inspection));
   }
+
+  async reset(): Promise<void> {
+    for (const name of ["incidents", "inspections"]) {
+      const snap = await this.db.collection(name).get();
+      await Promise.all(snap.docs.map((d) => d.ref.delete()));
+    }
+  }
 }

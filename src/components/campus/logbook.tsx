@@ -1,4 +1,6 @@
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type { OfficerAction } from "@/lib/campus/actions";
 import type { LogEntry } from "@/lib/campus/dashboard";
 
 const KIND = { bite: "Bite", aggressive: "Aggressive", sighting: "Sighting" } as const;
@@ -39,10 +41,12 @@ export function Logbook({
   entries,
   now,
   fresh,
+  onAct,
 }: {
   entries: LogEntry[];
   now: string;
   fresh: Set<string>;
+  onAct?: ((action: OfficerAction, done: string) => void) | undefined;
 }) {
   return (
     <section aria-labelledby="log-title" className="rounded-xl border bg-card">
@@ -116,6 +120,23 @@ export function Logbook({
                     className={`px-4 py-2 whitespace-nowrap ${m.tone === "late" ? "font-medium text-destructive" : m.tone === "wait" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}
                   >
                     {m.text}
+                    {onAct &&
+                      (m.tone === "wait" || (m.tone === "late" && !e.municipalityNotifiedAt)) && (
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          className="ml-2"
+                          aria-label={`Mark ${e.caseRef} as reported to the municipality`}
+                          onClick={() =>
+                            onAct(
+                              { action: "notify_municipality", incidentId: e.id },
+                              `${e.caseRef}: municipality notified.`,
+                            )
+                          }
+                        >
+                          Notified
+                        </Button>
+                      )}
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap">
                     {e.kind === "sighting" ? "—" : OUTCOME[e.dogOutcome]}

@@ -16,6 +16,8 @@ export interface CampusStore {
     update: (incident: CampusIncident) => CampusIncident,
   ): Promise<CampusIncident | null>;
   addInspection(inspection: Inspection): Promise<void>;
+  /** Drops everything recorded and goes back to the demo campus. */
+  reset(): Promise<void>;
 }
 
 // ponytail: per-server-instance memory; fine for local runs and tests, Firestore for deployments.
@@ -42,6 +44,11 @@ class MemoryStore implements CampusStore {
 
   addInspection(inspection: Inspection): Promise<void> {
     this.state.inspections.push(inspection);
+    return Promise.resolve();
+  }
+
+  reset(): Promise<void> {
+    this.state = demoState(new Date());
     return Promise.resolve();
   }
 }

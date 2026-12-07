@@ -108,4 +108,25 @@ describe("officer dashboard", () => {
     render(<OfficerDashboard />);
     await waitFor(() => expect(screen.getByText(/Connection lost/)).toBeTruthy());
   });
+
+  it("unlocks with a PIN and sends officer actions with it", async () => {
+    const dashboard = buildDashboard(demoState(NOW), NOW);
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() =>
+      Promise.resolve(Response.json(dashboard)),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<OfficerDashboard />);
+    await waitFor(() => expect(screen.getByText(/Act first/)).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "Mark moved to shelter" })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Officer PIN"), { target: { value: "482913" } });
+    fireEvent.click(screen.getByRole("button", { name: "Unlock actions" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mark moved to shelter" }));
+
+    await waitFor(() => expect(screen.getByText(/moved to a shelter on 5 reports/)).toBeTruthy());
+    const call = fetchMock.mock.calls.find(([url]) => url === "/api/officer");
+    const init = call?.[1];
+    expect(new Headers(init?.headers).get("x-officer-pin")).toBe("482913");
+    expect(JSON.parse(init?.body as string)).toMatchObject({ action: "dog_outcome" });
+  });
 });

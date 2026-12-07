@@ -2,13 +2,16 @@
 
 import { ArrowLeft, Radio } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { OfficerAction } from "@/lib/campus/actions";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CampusDashboard } from "@/lib/campus/dashboard";
 import { AdherencePanel } from "./adherence-panel";
 import { CampusMap } from "./campus-map";
 import { CompliancePanel } from "./compliance-panel";
 import { Logbook } from "./logbook";
+import { OfficerActions, sendOfficerAction } from "./officer-actions";
 
 const POLL_MS = 5_000;
 
@@ -18,6 +21,28 @@ export function OfficerDashboard() {
   const [error, setError] = useState(false);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const seen = useRef<Set<string> | null>(null);
+  const [pin, setPin] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+
+  const act = useCallback(
+    (action: OfficerAction, done: string) => {
+      if (!pin) return;
+      setMessage("Saving…");
+      sendOfficerAction(pin, action).then(
+        (next) => {
+          setData(next);
+          setMessage(done);
+        },
+        (err: unknown) => {
+          const text = err instanceof Error ? err.message : "That could not be saved.";
+          if (text === "Wrong PIN.") setPin(null);
+          setMessage(text);
+        },
+      );
+    },
+    [pin],
+  );
+  const onAct = pin ? act : undefined;
 
   useEffect(() => {
     let cancelled = false;
@@ -87,25 +112,54 @@ export function OfficerDashboard() {
         </div>
       ) : (
         <>
+          <OfficerActions
+            pin={pin}
+            onPin={(p) => {
+              setPin(p);
+              setMessage(p ? "Unlocked. Actions are checked against the PIN when you save." : "");
+            }}
+            onAct={onAct}
+            message={message}
+          />
           {top && (
-            <p className="mt-6 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
-              <strong>Act first:</strong> one {top.sterilised === false ? "unsterilised " : ""}dog
-              is linked to {top.reportIds.length} reports around {top.area} ({top.bites} bites,{" "}
-              {top.aggressive} aggressive) and is still on campus. The Supreme Court order requires
-              it to be moved to a shelter, not released here.
-            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+              <p className="min-w-0 flex-1">
+                <strong>Act first:</strong> one {top.sterilised === false ? "unsterilised " : ""}dog
+                is linked to {top.reportIds.length} reports around {top.area} ({top.bites} bites,{" "}
+                {top.aggressive} aggressive) and is still on campus. The Supreme Court order
+                requires it to be moved to a shelter, not released here.
+              </p>
+              {onAct && (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() =>
+                    onAct(
+                      {
+                        action: "dog_outcome",
+                        incidentIds: top.reportIds,
+                        outcome: "moved_to_shelter",
+                      },
+                      `Dog marked as moved to a shelter on ${top.reportIds.length} reports.`,
+                    )
+                  }
+                >
+                  Mark moved to shelter
+                </Button>
+              )}
+            </div>
           )}
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
             <div className="lg:col-span-3">
               <CampusMap zones={data.zones} dogs={data.repeatDogs} logbook={data.logbook} />
             </div>
             <div className="space-y-6 lg:col-span-2">
-              <AdherencePanel data={data.adherence} />
+              <AdherencePanel data={data.adherence} onAct={onAct} />
             </div>
           </div>
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
             <div className="lg:col-span-3">
-              <Logbook entries={data.logbook} now={data.now} fresh={fresh} />
+              <Logbook entries={data.logbook} now={data.now} fresh={fresh} onAct={onAct} />
             </div>
             <div className="lg:col-span-2">
               <CompliancePanel score={data.score} checks={data.checks} />

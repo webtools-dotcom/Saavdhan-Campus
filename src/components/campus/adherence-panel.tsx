@@ -1,9 +1,33 @@
 import { Syringe } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { OfficerAction } from "@/lib/campus/actions";
 import type { Adherence } from "@/lib/campus/activity";
 import { formatDay } from "@/lib/saavdhan/present";
 
 /** Vaccine courses of bitten students: the 49% national drop-out, made visible per case. */
-export function AdherencePanel({ data }: { data: Adherence }) {
+export function AdherencePanel({
+  data,
+  onAct,
+}: {
+  data: Adherence;
+  onAct?: ((action: OfficerAction, done: string) => void) | undefined;
+}) {
+  const taken = (d: { incidentId: string; caseRef: string; visit: number }) =>
+    onAct && (
+      <Button
+        size="xs"
+        variant="outline"
+        aria-label={`Mark visit ${d.visit} of ${d.caseRef} as taken`}
+        onClick={() =>
+          onAct(
+            { action: "dose_taken", incidentId: d.incidentId, visit: d.visit },
+            `${d.caseRef}: visit ${d.visit} marked as taken.`,
+          )
+        }
+      >
+        Taken
+      </Button>
+    );
   return (
     <section aria-labelledby="adherence-title" className="rounded-xl border bg-card p-5">
       <h2 id="adherence-title" className="flex items-center gap-2 text-lg font-semibold">
@@ -26,12 +50,13 @@ export function AdherencePanel({ data }: { data: Adherence }) {
           {data.missed.map((m) => (
             <li
               key={`${m.caseRef}-${m.visit}`}
-              className="flex justify-between rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm"
+              className="flex items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm"
             >
               <span className="font-mono">{m.caseRef}</span>
-              <span>
+              <span className="ml-auto">
                 Visit {m.visit} · {m.daysLate} day{m.daysLate === 1 ? "" : "s"} late
               </span>
+              {taken(m)}
             </li>
           ))}
         </ul>
@@ -47,12 +72,13 @@ export function AdherencePanel({ data }: { data: Adherence }) {
           {data.dueThisWeek.map((d) => (
             <li
               key={`${d.caseRef}-${d.visit}`}
-              className="flex justify-between rounded-md border px-3 py-2 text-sm"
+              className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm"
             >
               <span className="font-mono">{d.caseRef}</span>
-              <span>
+              <span className="ml-auto">
                 Visit {d.visit} · {formatDay(d.date)}
               </span>
+              {taken(d)}
             </li>
           ))}
         </ul>

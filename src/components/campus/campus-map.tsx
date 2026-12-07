@@ -71,7 +71,8 @@ export function CampusMap({
                 strokeWidth="4"
                 className="fill-destructive stroke-card text-[15px] font-semibold"
               >
-                1 dog · {d.reportIds.length} reports{d.unresolved ? " · still on campus" : ""}
+                1 dog · {d.reportIds.length} reports
+                {d.unresolved ? " · still on campus" : " · moved to shelter"}
               </text>
             </g>
           );

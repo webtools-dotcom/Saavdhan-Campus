@@ -2,7 +2,12 @@
 const MAX_BODY_BYTES = 32_768;
 
 export type ApiErrorCode =
-  "invalid_request" | "payload_too_large" | "rate_limited" | "model_unavailable" | "internal_error";
+  | "invalid_request"
+  | "payload_too_large"
+  | "rate_limited"
+  | "model_unavailable"
+  | "unauthorized"
+  | "internal_error";
 
 export function jsonError(code: ApiErrorCode, status: number, headers?: HeadersInit): Response {
   const resHeaders = new Headers(headers);
