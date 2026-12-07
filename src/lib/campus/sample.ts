@@ -4,6 +4,7 @@
  * 1 sighting), one late municipal report and one missed dose, so every dashboard panel has
  * something real to act on. No real institution, person or record is represented.
  */
+import { isoDate } from "./activity";
 import type { DogDescriptor } from "@/lib/dogs/descriptor";
 import type { ExposureFacts } from "@/lib/saavdhan/guidance";
 import { buildCarePlan } from "@/lib/saavdhan/guidance";
@@ -207,7 +208,7 @@ export function demoState(now: Date): CampusState {
     const reportedAt = at(now, reportedMs);
     let care: CampusIncident["care"] = null;
     if (s.kind === "bite") {
-      const plan = buildCarePlan(s.facts ?? BITE, reportedAt.slice(0, 10));
+      const plan = buildCarePlan(s.facts ?? BITE, isoDate(reportedAt));
       care = {
         ...plan,
         doses: (plan.schedule?.doses ?? []).map((d) => ({
@@ -241,7 +242,7 @@ export function demoState(now: Date): CampusState {
         designation: "Physical Director",
         displayedAtEntrance: true,
       },
-      lastAwarenessSession: at(now, 70 * DAY).slice(0, 10),
+      lastAwarenessSession: isoDate(at(now, 70 * DAY)),
       clinicHasArvStock: true,
       immunoglobulinReferralHospital: "District government hospital (demo)",
     },
@@ -249,13 +250,13 @@ export function demoState(now: Date): CampusState {
     inspections: [
       {
         id: "insp-1",
-        date: at(now, 196 * DAY).slice(0, 10),
+        date: isoDate(at(now, 196 * DAY)),
         zonesChecked: ["canteen", "boys_hostel", "girls_hostel"],
         issuesFound: 2,
       },
       {
         id: "insp-2",
-        date: at(now, 104 * DAY).slice(0, 10),
+        date: isoDate(at(now, 104 * DAY)),
         zonesChecked: ["canteen", "girls_hostel", "parking", "main_gate"],
         issuesFound: 3,
       },

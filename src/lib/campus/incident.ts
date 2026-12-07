@@ -54,3 +54,18 @@ export function sameDogMatches(
   }));
   return findLikelySameDog(report, others);
 }
+
+function randomCaseRef(): string {
+  const n = (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 9000;
+  return `SV-${1000 + n}`;
+}
+
+/** A case number no other report on this campus uses, so the officer never confuses two cases. */
+export function newCaseRef(taken: Set<string>, random = randomCaseRef): string {
+  // ponytail: random retry; fine far below 9,000 cases, widen the range for a large campus.
+  for (let i = 0; i < 100; i++) {
+    const ref = random();
+    if (!taken.has(ref)) return ref;
+  }
+  throw new Error("case_ref_space_full");
+}

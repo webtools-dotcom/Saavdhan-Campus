@@ -7,7 +7,13 @@ import { type DogSighting, type RepeatDog, clusterRepeatDogs } from "@/lib/dogs/
 import type { CampusIncident } from "./types";
 import { type ZoneId, ZONES, zoneById, zonePoint } from "./zones";
 
-export const isoDate = (iso: string): string => iso.slice(0, 10);
+const INDIA_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
+
+/**
+ * The calendar day (YYYY-MM-DD) of an instant in India time. Vaccine day 0, "today" and day
+ * counts must follow the campus clock, not UTC, or a 1 AM bite would be dated the day before.
+ */
+export const isoDate = (iso: string): string => INDIA_DAY.format(new Date(iso));
 
 function recent(incidents: CampusIncident[], today: string, windowDays: number) {
   return incidents.filter((i) => {

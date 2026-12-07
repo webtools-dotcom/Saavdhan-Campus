@@ -4,6 +4,7 @@ import {
   type CampusRepeatDog,
   type ZoneActivity,
   adherence,
+  isoDate,
   repeatDogs,
   zoneActivity,
 } from "./activity";
@@ -40,7 +41,7 @@ export interface CampusDashboard {
 }
 
 export function buildDashboard(state: CampusState, now: Date): CampusDashboard {
-  const today = now.toISOString().slice(0, 10);
+  const today = isoDate(now.toISOString());
   const { checks, score } = evaluateCompliance(state, now);
   return {
     now: now.toISOString(),

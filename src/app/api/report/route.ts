@@ -4,7 +4,8 @@
  * Model failures return 503 `model_unavailable` so the UI can switch to the form.
  */
 import { type ReportResponse, ReportRequestSchema } from "@/lib/campus/contracts";
-import { createIncident, sameDogMatches } from "@/lib/campus/incident";
+import { isoDate } from "@/lib/campus/activity";
+import { createIncident, newCaseRef, sameDogMatches } from "@/lib/campus/incident";
 import { buildCarePlan, isSafeExplanation, ruleSteps } from "@/lib/saavdhan/guidance";
 import { AgentError } from "@/lib/server/agent";
 import { GeminiUnavailableError, ModelOutputError } from "@/lib/server/gemini";
@@ -21,11 +22,6 @@ const OTHER_STEPS = [
   "The nodal officer has been alerted through this report.",
 ];
 
-function newCaseRef(): string {
-  const n = (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 9000;
-  return `SV-${1000 + n}`;
-}
-
 export async function POST(request: Request): Promise<Response> {
   try {
     const limit = checkRateLimit(`report:${clientIp(request)}`);
@@ -41,7 +37,7 @@ export async function POST(request: Request): Promise<Response> {
     const store = getStore();
     const state = await store.read();
     const now = new Date();
-    const today = now.toISOString().slice(0, 10);
+    const today = isoDate(now.toISOString());
 
     let facts;
     let care;
@@ -98,7 +94,7 @@ export async function POST(request: Request): Promise<Response> {
 
     const incident = createIncident({
       id: crypto.randomUUID(),
-      caseRef: newCaseRef(),
+      caseRef: newCaseRef(new Set(state.incidents.map((i) => i.caseRef))),
       now,
       kind: facts.kind,
       zone: req.zone,

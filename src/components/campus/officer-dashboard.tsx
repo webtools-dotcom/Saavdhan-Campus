@@ -22,6 +22,9 @@ export function OfficerDashboard() {
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const seen = useRef<Set<string> | null>(null);
   const [pin, setPin] = useState<string | null>(null);
+  // When the last officer action landed; older poll responses are dropped so the view never
+  // jumps back to the state before the action.
+  const lastAction = useRef(0);
   const [message, setMessage] = useState("");
 
   const act = useCallback(
@@ -30,6 +33,7 @@ export function OfficerDashboard() {
       setMessage("Saving…");
       sendOfficerAction(pin, action).then(
         (next) => {
+          lastAction.current = Date.now();
           setData(next);
           setMessage(done);
         },
@@ -47,11 +51,12 @@ export function OfficerDashboard() {
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
+      const started = Date.now();
       try {
         const res = await fetch("/api/campus", { cache: "no-store" });
         if (!res.ok) throw new Error(String(res.status));
         const next = (await res.json()) as CampusDashboard;
-        if (cancelled) return;
+        if (cancelled || started < lastAction.current) return;
         const ids = next.logbook.map((e) => e.id);
         // Highlight reports that arrived since the first load.
         if (seen.current) {
@@ -129,12 +134,12 @@ export function OfficerDashboard() {
                 {top.aggressive} aggressive) and is still on campus. The Supreme Court order
                 requires it to be moved to a shelter, not released here.
               </p>
-              {onAct && (
+              {pin && (
                 <Button
                   size="sm"
                   variant="destructive"
                   onClick={() =>
-                    onAct(
+                    act(
                       {
                         action: "dog_outcome",
                         incidentIds: top.reportIds,

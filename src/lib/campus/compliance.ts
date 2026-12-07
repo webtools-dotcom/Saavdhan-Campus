@@ -25,7 +25,7 @@ export function evaluateCompliance(
   state: CampusState,
   now: Date,
 ): { checks: ComplianceCheck[]; score: number } {
-  const today = now.toISOString().slice(0, 10);
+  const today = isoDate(now.toISOString());
   const { config, incidents, inspections } = state;
   const checks: ComplianceCheck[] = [];
 

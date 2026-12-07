@@ -207,6 +207,30 @@ describe("POST /api/report", () => {
     expect(generateContent).not.toHaveBeenCalled();
   });
 
+  it("dates vaccine day 0 by India time: a bite at 1:30 AM IST is not logged as yesterday", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-08T20:00:00.000Z")); // 9 Dec, 01:30 in India
+    try {
+      const res = await post({
+        mode: "form",
+        kind: "bite",
+        zone: "canteen",
+        reporter: "student",
+        exposure: biteFacts.exposure,
+        dog: null,
+      });
+      const body = (await res.json()) as ReportResponse;
+      expect(body.care?.schedule?.doses.map((d) => d.date)).toEqual([
+        "2026-12-09",
+        "2026-12-12",
+        "2026-12-16",
+        "2027-01-06",
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rejects a form bite without exposure, a sighting with exposure, unknown zones and keys", async () => {
     const form = {
       mode: "form",

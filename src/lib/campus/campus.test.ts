@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { adherence, repeatDogs, zoneActivity } from "./activity";
+import { adherence, isoDate, repeatDogs, zoneActivity } from "./activity";
 import { evaluateCompliance } from "./compliance";
+import { newCaseRef } from "./incident";
 import { demoState } from "./sample";
 import type { CampusState } from "./types";
 import { ZONES, zonePoint } from "./zones";
@@ -134,5 +135,18 @@ describe("evaluateCompliance", () => {
       ],
     };
     expect(status(fresh, "municipality_24h")?.status).toBe("warn");
+  });
+});
+
+describe("dates and case numbers", () => {
+  it("reads calendar days in India time, not UTC", () => {
+    expect(isoDate("2026-12-08T18:00:00.000Z")).toBe("2026-12-08"); // 23:30 IST
+    expect(isoDate("2026-12-08T18:30:00.000Z")).toBe("2026-12-09"); // midnight IST
+  });
+
+  it("never reuses a case number already on the campus log", () => {
+    const refs = ["SV-1043", "SV-1043", "SV-2001"];
+    expect(newCaseRef(new Set(["SV-1043"]), () => refs.shift() ?? "SV-9999")).toBe("SV-2001");
+    expect(() => newCaseRef(new Set(["SV-1000"]), () => "SV-1000")).toThrow();
   });
 });

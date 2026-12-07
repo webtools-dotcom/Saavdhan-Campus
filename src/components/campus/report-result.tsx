@@ -21,7 +21,6 @@ export function ReportResult({ result }: { result: ReportResponse }) {
   useEffect(() => heading.current?.focus(), [result]);
 
   const care = result.care;
-  const today = result.reportedAt.slice(0, 10);
   const icsHref = care?.schedule
     ? `data:text/calendar;charset=utf-8,${encodeURIComponent(buildIcs(care.schedule))}`
     : null;
@@ -74,7 +73,7 @@ export function ReportResult({ result }: { result: ReportResponse }) {
                   Visit {d.visit} <span className="text-muted-foreground">· day {d.day}</span>
                 </span>
                 <span className="font-medium tabular-nums">
-                  {d.date === today ? "Today" : formatDay(d.date)}
+                  {d.day === 0 ? "Today" : formatDay(d.date)}
                 </span>
               </li>
             ))}
