@@ -4,6 +4,8 @@ import { CalendarPlus, Phone, ScanText, ShieldAlert, Siren, TriangleAlert } from
 import { useEffect, useRef } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import type { ReportResponse } from "@/lib/campus/contracts";
+import { NMIET_ZONES } from "@/lib/campus/nmiet";
+import type { CampusId } from "@/lib/campus/types";
 import { zoneById } from "@/lib/campus/zones";
 import { buildIcs, formatDay, urgencyHeadline } from "@/lib/saavdhan/present";
 
@@ -19,7 +21,13 @@ const KIND_LABEL = {
   sighting: "Sighting logged",
 } as const;
 
-export function ReportResult({ result }: { result: ReportResponse }) {
+export function ReportResult({
+  result,
+  campus = "demo",
+}: {
+  result: ReportResponse;
+  campus?: CampusId;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   // Move focus to the result so screen-reader and keyboard users land on it.
   useEffect(() => heading.current?.focus({ preventScroll: true }), [result]);
@@ -37,7 +45,8 @@ export function ReportResult({ result }: { result: ReportResponse }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
-            {KIND_LABEL[result.kind]} · {zoneById(result.zone).name}
+            {KIND_LABEL[result.kind]} ·{" "}
+            {campus === "nmiet" ? NMIET_ZONES[result.zone].label : zoneById(result.zone).name}
           </p>
           <h2
             id="result-title"

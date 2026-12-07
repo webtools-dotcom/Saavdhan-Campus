@@ -4,6 +4,8 @@ import { ArrowRight, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ReportResponse } from "@/lib/campus/contracts";
+import { NMIET } from "@/lib/campus/nmiet";
+import type { CampusId } from "@/lib/campus/types";
 import { ReportPanel } from "./report-panel";
 import { ReportResult } from "./report-result";
 import { WashTimer } from "./wash-timer";
@@ -23,7 +25,7 @@ const STEPS = [
   },
 ] as const;
 
-export function StudentApp() {
+export function StudentApp({ campus = "demo" }: { campus?: CampusId }) {
   const [result, setResult] = useState<ReportResponse | null>(null);
   const bitten = result?.care && result.care.assessment.category !== "I";
   const results = useRef<HTMLDivElement>(null);
@@ -43,7 +45,7 @@ export function StudentApp() {
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:py-16">
         <header className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
           <p className="font-mono text-xs tracking-[0.14em] text-primary uppercase">
-            Campus dog-bite safety desk
+            {campus === "nmiet" ? `${NMIET.name} · live pilot` : "Campus dog-bite safety desk"}
           </p>
           <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.04]">
             Bitten, chased or saw a dog on campus?
@@ -72,7 +74,7 @@ export function StudentApp() {
             dog bites, following the Supreme Court order of 7 November 2025.
           </p>
           <Link
-            href="/officer"
+            href={campus === "nmiet" ? "/officer?campus=nmiet" : "/officer"}
             className="group mt-4 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Open the officer desk
@@ -98,7 +100,7 @@ export function StudentApp() {
               </span>
             </div>
             <div className="p-5 sm:p-6">
-              <ReportPanel onResult={setResult} />
+              <ReportPanel onResult={setResult} campus={campus} />
             </div>
           </section>
 
@@ -109,7 +111,7 @@ export function StudentApp() {
               className="scroll-mt-20 space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-500"
             >
               {bitten && <WashTimer />}
-              <ReportResult result={result} />
+              <ReportResult result={result} campus={campus} />
             </div>
           )}
         </div>

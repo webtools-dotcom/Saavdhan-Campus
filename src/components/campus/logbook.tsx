@@ -10,7 +10,7 @@ const OUTCOME = {
   not_found: "Not found",
 } as const;
 
-function timeAgo(iso: string, nowIso: string): string {
+export function timeAgo(iso: string, nowIso: string): string {
   const mins = Math.max(0, Math.round((Date.parse(nowIso) - Date.parse(iso)) / 60_000));
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins} min ago`;

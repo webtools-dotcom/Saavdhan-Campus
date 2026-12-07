@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { DogDescriptorSchema } from "@/lib/dogs/descriptor";
 import { type CarePlan, ExposureFactsSchema } from "@/lib/saavdhan/guidance";
-import { ReportKindSchema, ReporterSchema, type ReportKind } from "./types";
+import { CampusIdSchema, ReportKindSchema, ReporterSchema, type ReportKind } from "./types";
 import { type ZoneId, ZoneIdSchema } from "./zones";
 
 export const ReportRequestSchema = z.discriminatedUnion("mode", [
@@ -12,6 +12,7 @@ export const ReportRequestSchema = z.discriminatedUnion("mode", [
       text: z.string().trim().min(5).max(1200),
       zone: ZoneIdSchema,
       reporter: ReporterSchema,
+      campus: CampusIdSchema.optional(),
       /** From a photo via /api/describe-dog; overrides what the text says about the dog. */
       dog: DogDescriptorSchema.nullable().optional(),
     })
@@ -22,6 +23,7 @@ export const ReportRequestSchema = z.discriminatedUnion("mode", [
       kind: ReportKindSchema,
       zone: ZoneIdSchema,
       reporter: ReporterSchema,
+      campus: CampusIdSchema.optional(),
       exposure: ExposureFactsSchema.nullable(),
       dog: DogDescriptorSchema.nullable(),
     })

@@ -68,6 +68,19 @@ and two students were hospitalised in Bengaluru ([Deccan Herald](https://www.dec
 
 ![Result of a Marathi bite report: the 15-minute wash timer, case number, category III, four dated vaccine visits, immunoglobulin deadline, a warning that this dog has 5 earlier reports, and next steps in Marathi](docs/screenshots/bite-result.png)
 
+## Live pilot: NMIET, Talegaon Dabhade
+
+The officer desk has a second tab with a satellite map of the real NMIET campus (Esri World
+Imagery). Zones such as the library, canteen, hostel and main gate are pinned on the real buildings
+(`src/lib/campus/nmiet.ts`). Anyone can report from `/?campus=nmiet`, and the report appears on
+the map within 5 seconds, with heat over the building, a pulsing pin and, for a repeat dog, its
+route between buildings.
+
+The pilot shows **only real reports** and starts empty. A "Sample data" switch overlays the demo
+sample incidents to show what the map looks like in use; the page then says in an amber banner
+that these are not real NMIET incidents. Pilot reports never appear on the demo campus and the
+other way round.
+
 ## Approach and logic: the model understands, the code decides
 
 Medical advice must never depend on a language model's guess. So Gemini does what it is good at

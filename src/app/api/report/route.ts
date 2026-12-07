@@ -3,6 +3,7 @@
  * facts with no model. Either way the incident is logged and the reporter gets a case reference.
  * Model failures return 503 `model_unavailable` so the UI can switch to the form.
  */
+import { stateFor } from "@/lib/campus/nmiet";
 import { type ReportResponse, ReportRequestSchema } from "@/lib/campus/contracts";
 import { isoDate } from "@/lib/campus/activity";
 import { createIncident, newCaseRef, sameDogMatches } from "@/lib/campus/incident";
@@ -35,7 +36,9 @@ export async function POST(request: Request): Promise<Response> {
 
     const req = parsed.data;
     const store = getStore();
-    const state = await store.read();
+    const all = await store.read();
+    // Same-dog matching only looks at reports from the same campus.
+    const state = stateFor(all, req.campus ?? "demo");
     const now = new Date();
     const today = isoDate(now.toISOString());
 
@@ -92,9 +95,9 @@ export async function POST(request: Request): Promise<Response> {
       };
     }
 
-    const incident = createIncident({
+    const created = createIncident({
       id: crypto.randomUUID(),
-      caseRef: newCaseRef(new Set(state.incidents.map((i) => i.caseRef))),
+      caseRef: newCaseRef(new Set(all.incidents.map((i) => i.caseRef))),
       now,
       kind: facts.kind,
       zone: req.zone,
@@ -103,6 +106,7 @@ export async function POST(request: Request): Promise<Response> {
       care,
       source: req.mode === "text" ? "gemini" : "form",
     });
+    const incident = req.campus === "nmiet" ? { ...created, campus: "nmiet" as const } : created;
     const sameDogReports = sameDogMatches(state, req.zone, facts.dog, today).length;
     await store.addIncident(incident);
 

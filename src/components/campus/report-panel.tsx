@@ -4,7 +4,8 @@ import { Loader2, WifiOff } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ReportRequest, ReportResponse } from "@/lib/campus/contracts";
-import type { Reporter } from "@/lib/campus/types";
+import { NMIET_ZONES } from "@/lib/campus/nmiet";
+import type { CampusId, Reporter } from "@/lib/campus/types";
 import type { DogDescriptor } from "@/lib/dogs/descriptor";
 import { type ZoneId, ZONES } from "@/lib/campus/zones";
 import { DogPhoto } from "./dog-photo";
@@ -41,7 +42,13 @@ const select =
 type Status = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string };
 
 /** Free-text report through Gemini, switching to the offline form when the model is down. */
-export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => void }) {
+export function ReportPanel({
+  onResult,
+  campus = "demo",
+}: {
+  onResult: (res: ReportResponse) => void;
+  campus?: CampusId;
+}) {
   const [mode, setMode] = useState<"text" | "form">("text");
   const [text, setText] = useState("");
   const [zone, setZone] = useState<ZoneId>("canteen");
@@ -58,7 +65,7 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
       const res = await fetch("/api/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify(campus === "nmiet" ? { ...body, campus } : body),
       });
       if (res.status === 503 && body.mode === "text") {
         setMode("form");
@@ -103,7 +110,7 @@ export function ReportPanel({ onResult }: { onResult: (res: ReportResponse) => v
           >
             {ZONES.map((z) => (
               <option key={z.id} value={z.id}>
-                {z.name}
+                {campus === "nmiet" ? NMIET_ZONES[z.id].label : z.name}
               </option>
             ))}
           </select>

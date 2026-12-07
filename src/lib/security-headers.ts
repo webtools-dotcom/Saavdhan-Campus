@@ -8,7 +8,8 @@ export function buildCsp(isDev: boolean): string {
     "default-src 'self'",
     scriptSrc,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // Satellite tiles for the NMIET pilot map.
+    "img-src 'self' data: blob: https://server.arcgisonline.com",
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

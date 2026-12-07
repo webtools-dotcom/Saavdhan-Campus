@@ -6,6 +6,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { OfficerActionSchema, applyToIncident } from "@/lib/campus/actions";
 import { buildDashboard } from "@/lib/campus/dashboard";
+import { stateFor } from "@/lib/campus/nmiet";
 import { isoDate } from "@/lib/campus/activity";
 import { ZONES } from "@/lib/campus/zones";
 import { clientIp, jsonError, readJsonBody } from "@/lib/server/http";
@@ -62,7 +63,7 @@ export async function POST(request: Request): Promise<Response> {
       await store.updateIncident(next.id, () => next);
     }
 
-    return Response.json(buildDashboard(await store.read(), now), {
+    return Response.json(buildDashboard(stateFor(await store.read(), "demo"), now), {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (err) {

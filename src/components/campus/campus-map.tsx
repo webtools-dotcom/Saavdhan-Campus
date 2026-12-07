@@ -1,9 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import type { CampusRepeatDog, ZoneActivity } from "@/lib/campus/activity";
 import type { LogEntry } from "@/lib/campus/dashboard";
 import { type ZoneId, ZONES, zoneById } from "@/lib/campus/zones";
+import { useMotion } from "./use-motion";
 
 const W = 520;
 const H = 560;
@@ -67,15 +67,6 @@ const GLOW: Record<Exclude<Tone, "none">, string> = {
   sighting: "var(--primary)",
 };
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
-const subscribe = (cb: () => void) => {
-  const m = typeof window.matchMedia === "function" ? window.matchMedia(REDUCED) : null;
-  m?.addEventListener("change", cb);
-  return () => m?.removeEventListener("change", cb);
-};
-const motionOk = () =>
-  typeof window.matchMedia === "function" && !window.matchMedia(REDUCED).matches;
-
 function Footprint({ shape, x, y, tone }: { shape: Shape; x: number; y: number; tone: Tone }) {
   const { w, h, rx = 4, kind } = shape;
   const left = x - w / 2;
@@ -138,7 +129,7 @@ export function CampusMap({
   dogs: CampusRepeatDog[];
   logbook: LogEntry[];
 }) {
-  const animate = useSyncExternalStore(subscribe, motionOk, () => false);
+  const animate = useMotion();
   const activity = new Map(zones.map((z) => [z.zone, z]));
   const zoneOf = new Map(logbook.map((e) => [e.id, e.zone]));
   const danger = dogs.filter((d) => d.bites + d.aggressive > 0);

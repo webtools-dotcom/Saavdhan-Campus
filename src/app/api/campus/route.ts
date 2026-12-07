@@ -3,6 +3,8 @@
  * case references only, no names or phone numbers, so reading it exposes no personal data.
  */
 import { buildDashboard } from "@/lib/campus/dashboard";
+import { stateFor } from "@/lib/campus/nmiet";
+import { demoState } from "@/lib/campus/sample";
 import { clientIp, jsonError } from "@/lib/server/http";
 import { checkRateLimit } from "@/lib/server/rate-limit";
 import { getStore } from "@/lib/server/store";
@@ -17,8 +19,16 @@ export async function GET(request: Request): Promise<Response> {
     return jsonError("rate_limited", 429, { "Retry-After": String(limit.retryAfterSec) });
   }
   try {
-    const state = await getStore().read();
-    return Response.json(buildDashboard(state, new Date()), {
+    const params = new URL(request.url).searchParams;
+    const campus = params.get("campus") === "nmiet" ? "nmiet" : "demo";
+    const now = new Date();
+    // ?campus=nmiet shows only real pilot reports; &sample=1 shows clearly labelled sample data
+    // on the pilot map instead, so the feature can be shown before real reports exist.
+    const state =
+      campus === "nmiet" && params.get("sample") === "1"
+        ? demoState(now)
+        : stateFor(await getStore().read(), campus);
+    return Response.json(buildDashboard(state, now), {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (err) {

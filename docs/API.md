@@ -44,6 +44,8 @@ Body cap 32 KB, 20 requests a minute per IP. Two modes:
 ```
 
 - `text`: 5–1200 characters, English, Hindi or Marathi. Read by the Gemini agent.
+- `campus` (optional, both modes): `"nmiet"` files the report on the NMIET live pilot instead of
+  the demo campus. Same-dog matching only compares reports from the same campus.
 - `dog` (optional): from `/api/describe-dog`; overrides what the text says about the dog.
 - 503 `model_unavailable` if Gemini fails; the page then offers the form below.
 
@@ -81,6 +83,10 @@ Gemini vision returns `{ "dog": DogDescriptor | null, "model": "...", "latencyMs
 `null` when no dog is visible. The image is not stored. 503 if Gemini fails.
 
 ## `GET /api/campus`
+
+`?campus=nmiet` returns the NMIET live pilot built only from real reports filed with
+`campus: "nmiet"`. `?campus=nmiet&sample=1` returns the demo sample data instead, which the page labels as
+sample data on screen. Without a campus parameter, pilot reports are left out.
 
 The officer dashboard: `now`, `config`, `score` (0–100), `checks` (eight compliance checks), `zones`,
 `repeatDogs`, `adherence`, `lastInspection`, `logbook`. 120 requests a minute per IP, because the

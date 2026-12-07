@@ -10,6 +10,10 @@ import type { ZoneId } from "./zones";
 export const ReportKindSchema = z.enum(["bite", "aggressive", "sighting"]);
 export type ReportKind = z.infer<typeof ReportKindSchema>;
 
+/** "demo" is the fictional campus with sample data; "nmiet" is the live pilot at NMIET, Pune. */
+export const CampusIdSchema = z.enum(["demo", "nmiet"]);
+export type CampusId = z.infer<typeof CampusIdSchema>;
+
 export const ReporterSchema = z.enum(["student", "staff", "visitor", "security"]);
 export type Reporter = z.infer<typeof ReporterSchema>;
 
@@ -42,6 +46,8 @@ export interface CampusIncident {
   dogOutcome: DogOutcome;
   closedAt: string | null;
   source: "gemini" | "form";
+  /** Set only for live pilot reports; absent means the demo campus. */
+  campus?: "nmiet";
 }
 
 export interface Inspection {

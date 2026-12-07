@@ -207,6 +207,29 @@ describe("POST /api/report", () => {
     expect(generateContent).not.toHaveBeenCalled();
   });
 
+  it("keeps NMIET pilot reports on the pilot map only, and serves labelled sample data on request", async () => {
+    const read = async (query: string) =>
+      (await (await GET(new Request(`http://x/api/campus${query}`))).json()) as CampusDashboard;
+    const demoBefore = (await read("")).logbook.length;
+    expect((await read("?campus=nmiet")).logbook).toEqual([]);
+
+    const res = await post({
+      mode: "form",
+      kind: "sighting",
+      zone: "canteen",
+      reporter: "student",
+      campus: "nmiet",
+      exposure: null,
+      dog: null,
+    });
+    expect(res.status).toBe(201);
+    const pilot = await read("?campus=nmiet");
+    expect(pilot.logbook).toHaveLength(1);
+    expect(pilot.logbook[0]?.zone).toBe("canteen");
+    expect((await read("")).logbook).toHaveLength(demoBefore);
+    expect((await read("?campus=nmiet&sample=1")).logbook).toHaveLength(demoBefore);
+  });
+
   it("dates vaccine day 0 by India time: a bite at 1:30 AM IST is not logged as yesterday", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-08T20:00:00.000Z")); // 9 Dec, 01:30 in India
