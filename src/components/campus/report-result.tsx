@@ -68,6 +68,25 @@ export function ReportResult({
         )}
       </div>
 
+      {result.sameDogReports > 0 && (
+        <div
+          role="note"
+          className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4"
+        >
+          <TriangleAlert className="mt-1 size-5 shrink-0 text-destructive" aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-destructive">
+              This dog may already have {result.sameDogReports} earlier report
+              {result.sameDogReports === 1 ? "" : "s"} on campus.
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Matched on its description, where and when it was seen. The nodal officer sees the
+              link and can have it moved to a shelter.
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 rounded-lg border border-dashed bg-muted/40 px-4 py-3.5">
         <div>
           <p className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
@@ -116,22 +135,6 @@ export function ReportResult({
               Add reminders to my calendar
             </a>
           )}
-        </div>
-      )}
-
-      {result.sameDogReports > 0 && (
-        <div
-          role="note"
-          className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm"
-        >
-          <p className="flex items-start gap-2 font-medium">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
-            This dog may already have {result.sameDogReports} earlier report
-            {result.sameDogReports === 1 ? "" : "s"} on campus.
-          </p>
-          <p className="mt-1 text-muted-foreground">
-            The nodal officer sees the link and can ask the municipality to move it to a shelter.
-          </p>
         </div>
       )}
 

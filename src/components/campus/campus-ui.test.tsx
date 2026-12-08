@@ -52,7 +52,12 @@ describe("student side", () => {
     render(<ReportResult result={biteResponse()} />);
     expect(screen.getByText("SV-2001")).toBeTruthy();
     expect(screen.getAllByText(/^Visit \d/)).toHaveLength(4);
-    expect(screen.getByText(/5 earlier reports on campus/)).toBeTruthy();
+    const warning = screen.getByText(/5 earlier reports on campus/);
+    // The repeat-dog warning is the first thing in the result, before the case number.
+    const caseRef = screen.getByText("SV-2001");
+    expect(
+      warning.compareDocumentPosition(caseRef) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("switches to the offline form when the model is unavailable", async () => {
