@@ -1,8 +1,10 @@
 /**
- * SYNTHETIC demo campus, built relative to `now` so it works on any date. It contains one planted
- * dog that roams between the canteen and the girls' hostel (2 aggressive encounters, 2 bites,
- * 1 sighting), one late municipal report and one missed dose, so every dashboard panel has
- * something real to act on. No real institution, person or record is represented.
+ * SYNTHETIC demo campus, built relative to `now` so it works on any date. Three planted repeat dogs
+ * cover the campus so a plain "brown dog bit me" report finds earlier reports almost anywhere:
+ * a brown-and-black dog between the canteen and the girls' hostel, a big brown dog around the gate,
+ * parking and blocks, and a brown-and-white pup between the sports ground and the boys' hostel.
+ * Add one late municipal report and one missed dose, and every dashboard panel has something to act
+ * on. No real institution, person or record is represented.
  */
 import { isoDate } from "./activity";
 import type { DogDescriptor } from "@/lib/dogs/descriptor";
@@ -18,6 +20,23 @@ const PLANTED_DOG: DogDescriptor = {
   colours: ["brown", "black"],
   pattern: "solid",
   size: "medium",
+  earNotch: "not_notched",
+  collar: "no",
+};
+
+/** Sterilised (notched ear), so it can never be linked with the un-notched planted dog. */
+const GATE_DOG: DogDescriptor = {
+  colours: ["brown"],
+  pattern: "solid",
+  size: "large",
+  earNotch: "notched",
+  collar: "no",
+};
+
+const HOSTEL_PUP: DogDescriptor = {
+  colours: ["brown", "white"],
+  pattern: "patches",
+  size: "small",
   earNotch: "not_notched",
   collar: "no",
 };
@@ -193,6 +212,75 @@ const SPECS: Spec[] = [
     zone: "academic_a",
     dog: OTHER_DOGS[0] ?? null,
     reporter: "staff",
+    notifiedAfterH: null,
+  },
+  // Big brown dog: main gate, parking, admin block and academic block A.
+  {
+    daysAgo: 20,
+    kind: "aggressive",
+    zone: "main_gate",
+    dog: GATE_DOG,
+    reporter: "security",
+    notifiedAfterH: 4,
+  },
+  {
+    daysAgo: 13,
+    kind: "bite",
+    zone: "parking",
+    dog: GATE_DOG,
+    reporter: "staff",
+    notifiedAfterH: 2,
+    dosesTaken: [1, 2, 3],
+  },
+  {
+    daysAgo: 8,
+    kind: "sighting",
+    zone: "admin_block",
+    dog: GATE_DOG,
+    reporter: "staff",
+    notifiedAfterH: null,
+  },
+  {
+    daysAgo: 5,
+    kind: "aggressive",
+    zone: "academic_a",
+    dog: GATE_DOG,
+    reporter: "student",
+    notifiedAfterH: 6,
+  },
+  // Brown-and-white pup: sports ground and boys' hostel.
+  {
+    daysAgo: 17,
+    kind: "sighting",
+    zone: "sports_ground",
+    dog: HOSTEL_PUP,
+    reporter: "student",
+    notifiedAfterH: null,
+  },
+  {
+    daysAgo: 10,
+    kind: "aggressive",
+    zone: "sports_ground",
+    dog: HOSTEL_PUP,
+    reporter: "security",
+    notifiedAfterH: 5,
+  },
+  {
+    daysAgo: 6,
+    kind: "bite",
+    zone: "boys_hostel",
+    dog: HOSTEL_PUP,
+    reporter: "student",
+    notifiedAfterH: 3,
+    dosesTaken: [1, 2],
+    facts: { ...BITE, contacts: ["scratch_bleeding"] },
+  },
+  {
+    daysAgo: 1,
+    kind: "sighting",
+    zone: "sports_ground",
+    dog: HOSTEL_PUP,
+    reporter: "student",
     notifiedAfterH: null,
   },
 ];

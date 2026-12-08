@@ -144,15 +144,17 @@ export function CampusMap({
             Last 30 days. Glow and badge show reports per building.
           </p>
         </div>
-        {danger.map((d) => (
-          <span
-            key={d.reportIds.join()}
-            className={`rounded-md border px-2 py-1 font-mono text-[11px] font-medium ${d.unresolved ? "border-destructive/40 bg-destructive/10 text-destructive" : "text-muted-foreground"}`}
-          >
-            1 dog · {d.reportIds.length} reports ·{" "}
-            {d.unresolved ? "still on campus" : "moved to shelter"}
-          </span>
-        ))}
+        <ul className="flex flex-wrap gap-2 sm:max-w-md sm:justify-end">
+          {danger.map((d) => (
+            <li
+              key={d.reportIds.join()}
+              className={`rounded-md border px-2 py-1 font-mono text-[11px] font-medium ${d.unresolved ? "border-destructive/40 bg-destructive/10 text-destructive" : "text-muted-foreground"}`}
+            >
+              Dog near {d.area} · {d.reportIds.length} reports ·{" "}
+              {d.unresolved ? "still on campus" : "moved to shelter"}
+            </li>
+          ))}
+        </ul>
       </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}

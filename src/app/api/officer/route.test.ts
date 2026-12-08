@@ -56,19 +56,21 @@ describe("POST /api/officer", () => {
     expect(d.score).toBeGreaterThan(50);
   });
 
-  it("moving the repeat dog to a shelter resolves it", async () => {
+  it("moving the repeat dogs to a shelter resolves them", async () => {
     const first = (await (
       await post({ action: "log_inspection", issuesFound: 0 })
     ).json()) as CampusDashboard;
-    const dog = first.repeatDogs[0];
-    expect(dog?.unresolved).toBe(true);
-    const res = await post({
-      action: "dog_outcome",
-      incidentIds: dog?.reportIds,
-      outcome: "moved_to_shelter",
-    });
-    const d = (await res.json()) as CampusDashboard;
-    expect(d.repeatDogs[0]?.unresolved).toBe(false);
+    const roaming = first.repeatDogs.filter((r) => r.unresolved);
+    expect(roaming.length).toBeGreaterThan(1);
+    let d = first;
+    for (const dog of roaming) {
+      const res = await post({
+        action: "dog_outcome",
+        incidentIds: dog.reportIds,
+        outcome: "moved_to_shelter",
+      });
+      d = (await res.json()) as CampusDashboard;
+    }
     expect(check(d, "repeat_dogs_removed")).toBe("ok");
 
     const reset = (await (await post({ action: "reset_demo" })).json()) as CampusDashboard;

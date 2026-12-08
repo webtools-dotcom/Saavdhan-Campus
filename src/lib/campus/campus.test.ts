@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { adherence, isoDate, repeatDogs, zoneActivity } from "./activity";
 import { evaluateCompliance } from "./compliance";
-import { newCaseRef } from "./incident";
+import { newCaseRef, sameDogMatches } from "./incident";
 import { demoState } from "./sample";
 import type { CampusState } from "./types";
 import { ZONES, zonePoint } from "./zones";
@@ -53,8 +53,43 @@ describe("activity on the demo campus", () => {
       ["SV-1046", 4, 7],
       ["SV-1043", 2, 1],
     ]);
-    expect(a.dueThisWeek.map((d) => [d.caseRef, d.visit])).toEqual([["SV-1043", 3]]);
-    expect(a).toMatchObject({ activeCourses: 2, finishedCourses: 2, completedCourses: 1 });
+    expect(a.dueThisWeek.map((d) => [d.caseRef, d.visit])).toEqual([
+      ["SV-1062", 3],
+      ["SV-1043", 3],
+    ]);
+    expect(a).toMatchObject({ activeCourses: 4, finishedCourses: 2, completedCourses: 1 });
+  });
+});
+
+describe("same-dog matching on the demo campus", () => {
+  const state = demoState(NOW);
+  const said = {
+    pattern: "unknown",
+    size: "unknown",
+    earNotch: "unknown",
+    collar: "unknown",
+  } as const;
+
+  it("links a plain 'brown dog' report to earlier reports in every zone", () => {
+    for (const z of ZONES) {
+      const n = sameDogMatches(state, z.id, { ...said, colours: ["brown"] }, TODAY).length;
+      expect(n, z.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("links a 'big brown dog' near the gate to the big brown dog, not the canteen dog", () => {
+    const big = { ...said, colours: ["brown" as const], size: "large" as const };
+    expect(sameDogMatches(state, "parking", big, TODAY).length).toBeGreaterThan(0);
+    expect(sameDogMatches(state, "canteen", big, TODAY)).toEqual([]);
+  });
+
+  it("finds three dogs that bit or attacked, each still on campus", () => {
+    const serious = repeatDogs(state.incidents, TODAY).filter((d) => d.bites + d.aggressive > 0);
+    expect(serious.map((d) => [d.area, d.unresolved])).toEqual([
+      ["Canteen", true],
+      ["Academic block A", true],
+      ["Sports ground", true],
+    ]);
   });
 });
 
