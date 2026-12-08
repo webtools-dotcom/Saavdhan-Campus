@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/site-header";
+import { SourcesFooter } from "@/components/sources-footer";
 
 /** Skip link, header and main landmark shared by every page. */
 export function PageShell({ children }: { children: React.ReactNode }) {
@@ -14,6 +15,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
+      <SourcesFooter />
     </div>
   );
 }
