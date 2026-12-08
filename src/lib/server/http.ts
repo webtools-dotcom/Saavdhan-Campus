@@ -7,6 +7,7 @@ export type ApiErrorCode =
   | "rate_limited"
   | "model_unavailable"
   | "unauthorized"
+  | "forbidden"
   | "internal_error";
 
 export function jsonError(code: ApiErrorCode, status: number, headers?: HeadersInit): Response {
@@ -15,6 +16,22 @@ export function jsonError(code: ApiErrorCode, status: number, headers?: HeadersI
     resHeaders.set("Cache-Control", "no-store");
   }
   return Response.json({ error: code }, { status, headers: resHeaders });
+}
+
+/**
+ * True when a browser sends the request from another site, which would let any page spend this
+ * app's Gemini quota or post fake reports (CSRF-style). Requests with no Origin header (curl, the
+ * smoke test, same-origin GETs) are not cross-origin.
+ */
+export function isCrossOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  const host = request.headers.get("host") ?? new URL(request.url).host;
+  try {
+    return new URL(origin).host !== host;
+  } catch {
+    return true;
+  }
 }
 
 export function clientIp(request: Request): string {

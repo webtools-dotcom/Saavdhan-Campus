@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientIp, jsonError, readJsonBody } from "./http";
+import { clientIp, isCrossOrigin, jsonError, readJsonBody } from "./http";
 
 describe("http helpers", () => {
   it("readJsonBody rejects oversized bodies", async () => {
@@ -53,5 +53,18 @@ describe("http helpers", () => {
     expect(res.headers.get("Retry-After")).toBe("30");
     const json: unknown = await res.json();
     expect(json).toEqual({ error: "rate_limited" });
+  });
+
+  it("isCrossOrigin blocks other sites but allows same-origin and non-browser calls", () => {
+    const req = (headers: Record<string, string>) =>
+      new Request("https://campus.example/api/report", { method: "POST", headers });
+    expect(isCrossOrigin(req({ host: "campus.example", origin: "https://evil.example" }))).toBe(
+      true,
+    );
+    expect(isCrossOrigin(req({ host: "campus.example", origin: "null" }))).toBe(true);
+    expect(isCrossOrigin(req({ host: "campus.example", origin: "https://campus.example" }))).toBe(
+      false,
+    );
+    expect(isCrossOrigin(req({ host: "campus.example" }))).toBe(false);
   });
 });

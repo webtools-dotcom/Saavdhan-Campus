@@ -14,7 +14,7 @@ const KIND = {
   bite: { label: "Bite", cls: "border-destructive/40 bg-destructive/10 text-destructive" },
   aggressive: {
     label: "Aggressive",
-    cls: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+    cls: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400",
   },
   sighting: { label: "Sighting", cls: "border-border bg-muted text-muted-foreground" },
 } as const;
@@ -105,7 +105,7 @@ export function NmietPilot() {
             role="switch"
             aria-checked={sample}
             onClick={toggle}
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${sample ? "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400" : "bg-card text-muted-foreground hover:text-foreground"}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${sample ? "border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-400" : "bg-card text-muted-foreground hover:text-foreground"}`}
           >
             <span
               aria-hidden="true"

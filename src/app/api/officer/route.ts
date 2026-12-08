@@ -9,7 +9,7 @@ import { buildDashboard } from "@/lib/campus/dashboard";
 import { stateFor } from "@/lib/campus/nmiet";
 import { isoDate } from "@/lib/campus/activity";
 import { ZONES } from "@/lib/campus/zones";
-import { clientIp, jsonError, readJsonBody } from "@/lib/server/http";
+import { clientIp, isCrossOrigin, jsonError, readJsonBody } from "@/lib/server/http";
 import { checkRateLimit } from "@/lib/server/rate-limit";
 import { getStore } from "@/lib/server/store";
 
@@ -24,6 +24,7 @@ function pinOk(request: Request): boolean {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (isCrossOrigin(request)) return jsonError("forbidden", 403);
   // Rate limit before the PIN check, so the PIN cannot be guessed quickly.
   const limit = checkRateLimit(`officer:${clientIp(request)}`);
   if (!limit.ok) {

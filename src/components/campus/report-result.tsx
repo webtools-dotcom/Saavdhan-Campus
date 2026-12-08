@@ -12,7 +12,7 @@ import { buildIcs, formatDay, urgencyHeadline } from "@/lib/saavdhan/present";
 const LANGUAGE = { en: "English", hi: "Hindi", mr: "Marathi" } as const;
 const CATEGORY_TONE = {
   I: "border-border bg-muted text-muted-foreground",
-  II: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  II: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400",
   III: "border-destructive/40 bg-destructive/10 text-destructive",
 } as const;
 const KIND_LABEL = {

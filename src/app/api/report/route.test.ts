@@ -182,6 +182,23 @@ describe("POST /api/report", () => {
     expect(body.explanation.nextSteps[0]).toMatch(/15 minutes/);
   });
 
+  it("rejects a report posted from another website with 403, and logs nothing", async () => {
+    const res = await POST(
+      new Request("http://localhost/api/report", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          host: "localhost",
+          origin: "https://evil.example",
+        },
+        body: JSON.stringify({ text: "A dog bit me", zone: "canteen" }),
+      }),
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "forbidden" });
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
   it("returns 503 model_unavailable without a key, and logs nothing", async () => {
     delete process.env.GEMINI_API_KEY;
     const before = (await dashboard()).logbook.length;

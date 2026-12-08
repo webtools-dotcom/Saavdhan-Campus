@@ -8,6 +8,16 @@
   repeat-dog warning first. Demo campus has three planted repeat dogs.
 - Sources footer citing NRCP 2019, WHO, the Supreme Court order of 7 Nov 2025 and the UGC advisory.
 
+### Security
+
+- POST routes reject requests from other websites (`Origin` check, 403) before any model call.
+- Added Cross-Origin-Opener-Policy; Permissions-Policy also denies payment and USB; Dependabot.
+
+### Accessibility
+
+- Fixed every axe violation found on the live site: low-contrast citation text and amber/red
+  badges, and the logbook table now scrolls with the keyboard on phones.
+
 ### Changed
 
 - `verbatimModuleSyntax` on; knip now checks every file with no ignore list.

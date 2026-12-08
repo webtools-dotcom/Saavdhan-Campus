@@ -10,7 +10,7 @@ import { createIncident, newCaseRef, sameDogMatches } from "@/lib/campus/inciden
 import { buildCarePlan, isSafeExplanation, ruleSteps } from "@/lib/saavdhan/guidance";
 import { AgentError } from "@/lib/server/agent";
 import { GeminiUnavailableError, ModelOutputError } from "@/lib/server/gemini";
-import { clientIp, jsonError, readJsonBody } from "@/lib/server/http";
+import { clientIp, isCrossOrigin, jsonError, readJsonBody } from "@/lib/server/http";
 import { checkRateLimit } from "@/lib/server/rate-limit";
 import { reportWithAgent } from "@/lib/server/saavdhan-agent";
 import { getStore } from "@/lib/server/store";
@@ -24,6 +24,7 @@ const OTHER_STEPS = [
 ];
 
 export async function POST(request: Request): Promise<Response> {
+  if (isCrossOrigin(request)) return jsonError("forbidden", 403);
   try {
     const limit = checkRateLimit(`report:${clientIp(request)}`);
     if (!limit.ok) {

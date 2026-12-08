@@ -35,7 +35,7 @@ export function CompliancePanel({ checks }: { checks: ComplianceCheck[] }) {
               <div className="min-w-0">
                 <p className="text-sm font-medium">{c.title}</p>
                 <p className="mt-0.5 text-sm text-muted-foreground">{c.evidence}</p>
-                <p className="mt-1 font-mono text-[11px] text-muted-foreground/80">{c.basis}</p>
+                <p className="mt-1 font-mono text-[11px] text-muted-foreground">{c.basis}</p>
               </div>
             </li>
           );

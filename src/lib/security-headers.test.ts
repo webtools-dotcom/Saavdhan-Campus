@@ -20,7 +20,10 @@ describe("security headers", () => {
     expect(headerMap.get("X-Content-Type-Options")).toBe("nosniff");
     expect(headerMap.get("X-Frame-Options")).toBe("DENY");
     expect(headerMap.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
-    expect(headerMap.get("Permissions-Policy")).toBe("camera=(), microphone=(), geolocation=()");
+    expect(headerMap.get("Permissions-Policy")).toBe(
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    );
+    expect(headerMap.get("Cross-Origin-Opener-Policy")).toBe("same-origin");
     expect(headerMap.get("Content-Security-Policy")).toBeTruthy();
   });
 

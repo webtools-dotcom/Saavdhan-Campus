@@ -56,7 +56,12 @@ export function Logbook({
         </h2>
         <p className="font-mono text-xs text-muted-foreground">{entries.length} entries</p>
       </div>
-      <div className="overflow-x-auto">
+      <div
+        className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        tabIndex={0}
+        role="region"
+        aria-label="Incident logbook, scrolls sideways"
+      >
         <table className="w-full text-sm">
           <caption className="sr-only">Dog incidents on campus, newest first</caption>
           <thead className="bg-muted/40 text-left font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
