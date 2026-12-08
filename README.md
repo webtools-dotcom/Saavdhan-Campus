@@ -163,7 +163,7 @@ Measured on 7 Dec 2026 against the live Vercel deployment and a local production
 | Marathi bite report through the agent          | 2 turns, 3.2 s, 2,266 input tokens, category III, linked to 5 earlier reports                             |
 | Photo description (a tan-and-white pariah dog) | 2.4 s to 5 s; colours and patches correct, ear not notched, size and collar left "unknown" as not visible |
 | Dashboard read from Firestore on the live site | 0.27 s to 0.52 s over 3 requests, each showing the new report                                             |
-| Automated tests                                | 109 passing; coverage 96% of lines and 86% of branches                                                    |
+| Automated tests                                | 109 passing; coverage 98% of lines and 87% of branches                                                    |
 | Accessibility                                  | 0 axe-core violations on both pages, checked by the test suite                                            |
 
 ## Technology stack
@@ -173,7 +173,7 @@ Measured on 7 Dec 2026 against the live Vercel deployment and a local production
 | AI         | **Google Gemini** via `@google/genai`: function calling (agent with tools), JSON-schema output, vision (photo to features), fallback model |
 | Data       | **Google Cloud Firestore** via `firebase-admin`, server-side only; in-memory fallback when not configured                                  |
 | Container  | **Google Cloud Run** ready: `Dockerfile` (Next.js standalone) and `/api/health`, smoke-tested in CI                                        |
-| App        | Next.js 16 App Router, React 19, TypeScript strict with `noUncheckedIndexedAccess`                                                         |
+| App        | Next.js 16 App Router, React 19, TypeScript strict with `noUncheckedIndexedAccess`, `verbatimModuleSyntax`                                 |
 | UI         | Tailwind CSS v4, shadcn/ui, lucide-react, next-themes (light and dark)                                                                     |
 | Validation | Zod 4 on every request body and every model output                                                                                         |
 | Quality    | Vitest, Testing Library, axe-core, type-aware typescript-eslint, Prettier, knip, coverage floors                                           |

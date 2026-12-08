@@ -22,6 +22,7 @@
       "@/*": ["./src/*"]
     },
     "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true
   },

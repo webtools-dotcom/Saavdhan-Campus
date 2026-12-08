@@ -1,11 +1,12 @@
 "use client";
 
-import { Check, Copy, ExternalLink, FlaskConical } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { FlaskConical } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CampusDashboard } from "@/lib/campus/dashboard";
 import { NMIET, NMIET_ZONES } from "@/lib/campus/nmiet";
 import { timeAgo } from "./logbook";
+import { PilotLink } from "./pilot-link";
 import { SatelliteMap } from "./satellite-map";
 
 const POLL_MS = 5_000;
@@ -18,22 +19,13 @@ const KIND = {
   sighting: { label: "Sighting", cls: "border-border bg-muted text-muted-foreground" },
 } as const;
 
-const noop = () => () => undefined;
-
 /** Live pilot at NMIET: real reports on the real campus, or clearly labelled sample data. */
 export function NmietPilot() {
   const [sample, setSample] = useState(false);
   const [data, setData] = useState<CampusDashboard | null>(null);
   const [error, setError] = useState(false);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
-  const [copied, setCopied] = useState(false);
   const seen = useRef<Set<string> | null>(null);
-  const origin = useSyncExternalStore(
-    noop,
-    () => window.location.origin,
-    () => "",
-  );
-  const link = `${origin}/?campus=nmiet`;
 
   useEffect(() => {
     let cancelled = false;
@@ -70,12 +62,6 @@ export function NmietPilot() {
     setSample((s) => !s);
     setData(null);
     setFresh(new Set());
-  };
-  const copy = () => {
-    void navigator.clipboard?.writeText(link).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
   };
 
   const sum = (k: "bites" | "aggressive" | "sightings") =>
@@ -240,40 +226,7 @@ export function NmietPilot() {
             )}
           </section>
 
-          <section aria-labelledby="pilot-link" className="rounded-xl border bg-card p-5">
-            <h2 id="pilot-link" className="font-semibold">
-              Report from your phone
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Anyone on campus can use this link. No name or phone number is asked.
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-md border bg-muted/50 px-3 py-2 font-mono text-xs">
-                {link}
-              </code>
-              <button
-                type="button"
-                onClick={copy}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                {copied ? (
-                  <Check className="size-3.5" aria-hidden="true" />
-                ) : (
-                  <Copy className="size-3.5" aria-hidden="true" />
-                )}
-                {copied ? "Copied" : "Copy"}
-              </button>
-              <a
-                href="/?campus=nmiet"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Open
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-              </a>
-            </div>
-          </section>
+          <PilotLink />
         </div>
       </div>
     </div>

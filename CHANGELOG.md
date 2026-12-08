@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 (2026-12-08)
+
+### Added
+
+- Same-dog memory leads the student result: a report that matches earlier ones on campus shows the
+  repeat-dog warning first. Demo campus has three planted repeat dogs.
+- Sources footer citing NRCP 2019, WHO, the Supreme Court order of 7 Nov 2025 and the UGC advisory.
+
+### Changed
+
+- `verbatimModuleSyntax` on; knip now checks every file with no ignore list.
+- Removed the unused chart component and `recharts`, so no `dangerouslySetInnerHTML` remains.
+- Split the campus map geometry and the pilot link into their own modules (all components under
+  250 lines).
+
 ## 1.0.0 (2026-12-07)
 
 ### Added

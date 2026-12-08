@@ -7,7 +7,7 @@ winner from a pitch. Everything claimed in docs must be true and verifiable in c
 
 ## Stack
 
-Next.js 16 (App Router, TypeScript strict + `noUncheckedIndexedAccess`), Tailwind v4, shadcn/ui
+Next.js 16 (App Router, TypeScript strict + `noUncheckedIndexedAccess` + `verbatimModuleSyntax`), Tailwind v4, shadcn/ui
 (`src/components/ui`, generated, do not hand-edit), Zod 4, `@google/genai`, Vitest + Testing Library + axe.
 Deploy: Vercel from `main`; Cloud Run via `Dockerfile`.
 
