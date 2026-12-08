@@ -1,13 +1,14 @@
 "use client";
 
-import { CalendarPlus, Phone, ScanText, ShieldAlert, Siren, TriangleAlert } from "lucide-react";
+import { Phone, ScanText, ShieldAlert } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import type { ReportResponse } from "@/lib/campus/contracts";
 import { NMIET_ZONES } from "@/lib/campus/nmiet";
 import type { CampusId } from "@/lib/campus/types";
 import { zoneById } from "@/lib/campus/zones";
-import { buildIcs, formatDay, urgencyHeadline } from "@/lib/saavdhan/present";
+import { urgencyHeadline } from "@/lib/saavdhan/present";
+import { SameDogWarning, VaccineVisits } from "./report-result-parts";
 
 const LANGUAGE = { en: "English", hi: "Hindi", mr: "Marathi" } as const;
 const CATEGORY_TONE = {
@@ -33,9 +34,6 @@ export function ReportResult({
   useEffect(() => heading.current?.focus({ preventScroll: true }), [result]);
 
   const care = result.care;
-  const icsHref = care?.schedule
-    ? `data:text/calendar;charset=utf-8,${encodeURIComponent(buildIcs(care.schedule))}`
-    : null;
 
   return (
     <section
@@ -68,24 +66,7 @@ export function ReportResult({
         )}
       </div>
 
-      {result.sameDogReports > 0 && (
-        <div
-          role="note"
-          className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4"
-        >
-          <TriangleAlert className="mt-1 size-5 shrink-0 text-destructive" aria-hidden="true" />
-          <div>
-            <p className="font-semibold text-destructive">
-              This dog may already have {result.sameDogReports} earlier report
-              {result.sameDogReports === 1 ? "" : "s"} on campus.
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Matched on its description, where and when it was seen. The nodal officer sees the
-              link and can have it moved to a shelter.
-            </p>
-          </div>
-        </div>
-      )}
+      {result.sameDogReports > 0 && <SameDogWarning count={result.sameDogReports} />}
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 rounded-lg border border-dashed bg-muted/40 px-4 py-3.5">
         <div>
@@ -101,42 +82,7 @@ export function ReportResult({
         </p>
       </div>
 
-      {care?.schedule && (
-        <div>
-          <h3 className="text-sm font-medium">Vaccine visits</h3>
-          <ol className="mt-3 grid grid-cols-2 gap-x-4 gap-y-5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
-            {care.schedule.doses.map((d) => (
-              <li
-                key={d.visit}
-                className={`border-t-2 pt-2.5 ${d.day === 0 ? "border-primary" : "border-border"}`}
-              >
-                <p className="font-mono text-[11px] text-muted-foreground uppercase">Day {d.day}</p>
-                <p className="mt-0.5 font-semibold tabular-nums">
-                  {d.day === 0 ? "Today" : formatDay(d.date)}
-                </p>
-                <p className="text-xs text-muted-foreground">Visit {d.visit}</p>
-              </li>
-            ))}
-          </ol>
-          {care.schedule.immunoglobulinBy && (
-            <p className="mt-3 flex items-start gap-2 text-sm">
-              <Siren className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
-              Immunoglobulin with the first dose, and never later than{" "}
-              {formatDay(care.schedule.immunoglobulinBy)}.
-            </p>
-          )}
-          {icsHref && (
-            <a
-              href={icsHref}
-              download="rabies-vaccine-reminders.ics"
-              className={buttonVariants({ variant: "outline", size: "sm", className: "mt-3" })}
-            >
-              <CalendarPlus className="size-4" aria-hidden="true" />
-              Add reminders to my calendar
-            </a>
-          )}
-        </div>
-      )}
+      {care?.schedule && <VaccineVisits schedule={care.schedule} />}
 
       <div>
         <h3 className="text-sm font-medium">What to do now</h3>

@@ -45,7 +45,7 @@ export function Logbook({
 }: {
   entries: LogEntry[];
   now: string;
-  fresh: Set<string>;
+  fresh: ReadonlySet<string>;
   onAct?: ((action: OfficerAction, done: string) => void) | undefined;
 }) {
   return (

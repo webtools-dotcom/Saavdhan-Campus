@@ -22,8 +22,10 @@
 
 - `verbatimModuleSyntax` on; knip now checks every file with no ignore list.
 - Removed the unused chart component and `recharts`, so no `dangerouslySetInnerHTML` remains.
-- Split the campus map geometry and the pilot link into their own modules (all components under
-  250 lines).
+- The officer desk and the NMIET pilot share one polling hook (`use-campus-poll.ts`) and one live
+  status pill instead of two copies.
+- Large components split into focused parts (map, pilot, report form, result, "Act first"); demo
+  data moved to `sample-reports.ts`. Every code file is now under 190 lines.
 
 ## 1.0.0 (2026-12-07)
 

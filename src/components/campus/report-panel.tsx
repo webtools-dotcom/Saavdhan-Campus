@@ -4,40 +4,12 @@ import { Loader2, WifiOff } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ReportRequest, ReportResponse } from "@/lib/campus/contracts";
-import { NMIET_ZONES } from "@/lib/campus/nmiet";
 import type { CampusId, Reporter } from "@/lib/campus/types";
 import type { DogDescriptor } from "@/lib/dogs/descriptor";
-import { type ZoneId, ZONES } from "@/lib/campus/zones";
+import type { ZoneId } from "@/lib/campus/zones";
 import { DogPhoto } from "./dog-photo";
+import { ExampleReports, WhereAndWho } from "./report-fields";
 import { type FormReport, ReportForm } from "./report-form";
-
-const EXAMPLES = [
-  {
-    label: "मराठी",
-    zone: "canteen",
-    text: "कॅन्टीनजवळ एका तपकिरी-काळ्या कुत्र्याने माझ्या पायाला चावा घेतला, रक्त आलं",
-  },
-  {
-    label: "हिंदी",
-    zone: "girls_hostel",
-    text: "हॉस्टल के गेट पर एक काला-भूरा कुत्ता मेरे पीछे भागा और झपटा, काटा नहीं",
-  },
-  {
-    label: "English",
-    zone: "boys_hostel",
-    text: "A white dog is sleeping inside the boys hostel corridor again tonight.",
-  },
-] as const;
-
-const REPORTERS: { value: Reporter; label: string }[] = [
-  { value: "student", label: "Student" },
-  { value: "staff", label: "Staff" },
-  { value: "security", label: "Security" },
-  { value: "visitor", label: "Visitor" },
-];
-
-const select =
-  "mt-2 block h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 type Status = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string };
 
@@ -100,36 +72,13 @@ export function ReportPanel({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium">
-          Where on campus?
-          <select
-            value={zone}
-            onChange={(e) => setZone(e.target.value as ZoneId)}
-            className={select}
-          >
-            {ZONES.map((z) => (
-              <option key={z.id} value={z.id}>
-                {campus === "nmiet" ? NMIET_ZONES[z.id].label : z.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm font-medium">
-          You are
-          <select
-            value={reporter}
-            onChange={(e) => setReporter(e.target.value as Reporter)}
-            className={select}
-          >
-            {REPORTERS.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <WhereAndWho
+        campus={campus}
+        zone={zone}
+        setZone={setZone}
+        reporter={reporter}
+        setReporter={setReporter}
+      />
 
       {offline && (
         <p
@@ -165,22 +114,12 @@ export function ReportPanel({
             {text.length}/1200
           </p>
           <DogPhoto key={photoKey} onDog={setDog} />
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="mr-1">Try an example</span>
-            {EXAMPLES.map((ex) => (
-              <button
-                key={ex.label}
-                type="button"
-                onClick={() => {
-                  setText(ex.text);
-                  setZone(ex.zone);
-                }}
-                className="rounded-full border bg-background px-3 py-1 text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                {ex.label}
-              </button>
-            ))}
-          </div>
+          <ExampleReports
+            onPick={(t, z) => {
+              setText(t);
+              setZone(z);
+            }}
+          />
           <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center">
             <Button type="button" variant="ghost" onClick={() => setMode("form")}>
               Answer questions instead

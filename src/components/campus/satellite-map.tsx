@@ -43,7 +43,7 @@ export function SatelliteMap({
   empty,
 }: {
   data: CampusDashboard;
-  fresh: Set<string>;
+  fresh: ReadonlySet<string>;
   empty?: React.ReactNode;
 }) {
   const animate = useMotion();
